@@ -10,6 +10,7 @@ type Operation = { path: string; command: Command; revision: number; id: string;
 interface RuntimeProps {
   view: LessonSession
   activity?: LessonSessionActivity
+  requestedTaskId?: string | null
   showAdd: boolean
   onCloseAdd: () => void
   onUpdated: (view: LessonSession) => void
@@ -63,7 +64,8 @@ export function ActivityRuntime(props: RuntimeProps) {
     {message && <p role="alert">{message}</p>}
     {retry && <button type="button" disabled={saving} onClick={() => void send(retry)}>Ponovi spremanje</button>}
     {props.showAdd && <AddActivity view={view} locked={locked} run={run} />}
-    {activity && <ActivityWorkspace key={activity.id} view={view} activity={activity} locked={locked} run={run} />}
+    {activity && <ActivityWorkspace key={activity.id} view={view} activity={activity} locked={locked} run={run}
+      requestedTaskId={props.requestedTaskId} />}
   </main>
 }
 
@@ -104,8 +106,8 @@ function AddActivity({ view, locked, run }: { view: LessonSession; locked: boole
   </form>
 }
 
-function ActivityWorkspace({ view, activity, locked, run }: {
-  view: LessonSession; activity: LessonSessionActivity; locked: boolean; run: Run
+function ActivityWorkspace({ view, activity, locked, run, requestedTaskId }: {
+  view: LessonSession; activity: LessonSessionActivity; locked: boolean; run: Run; requestedTaskId?: string | null
 }) {
   const [participantId, setParticipantId] = useState('')
   const [materialId, setMaterialId] = useState('')
@@ -120,6 +122,7 @@ function ActivityWorkspace({ view, activity, locked, run }: {
   const pending = activity.status === 'Pending'
   const tasks = (activity.tasks ?? []).filter(task => task.materialVersionId === activity.currentMaterialVersionId)
   const task = tasks.find(item => item.id === activity.currentAssessableTaskVersionId)
+  const requestedTask = tasks.find(item => item.id === requestedTaskId && item.id !== task?.id)
   const attempts = activity.attempts ?? []
   const participants = view.participants ?? []
   const participant = participants.find(item => item.id === participantId)
@@ -133,6 +136,12 @@ function ActivityWorkspace({ view, activity, locked, run }: {
     <p>Aktivnost {view.activities.findIndex(item => item.id === activity.id) + 1} / {view.activities.length}
       {activity.origin === 'AdHoc' && ' · Neplanirano'}</p>
     <h2>{activity.name}</h2>
+    {requestedTask && (active || paused) && <section className="runtime-card">
+      <h3>Zadatak iz pregleda učenika</h3>
+      <p>{requestedTask.prompt}</p>
+      <button type="button" disabled={locked}
+        onClick={() => run(`${path}/task`, { assessableTaskVersionId: requestedTask.id })}>Odaberi zadatak na Ploči</button>
+    </section>}
     {activity.description && <p>{activity.description}</p>}
     {activity.showStudentInstructionsOnBoard && activity.studentInstructions && <section className="runtime-card">
       <h3>Upute za učenika</h3><p>{activity.studentInstructions}</p>

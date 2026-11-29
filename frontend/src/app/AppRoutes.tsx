@@ -34,6 +34,7 @@ import { LessonActivityDetailPage } from '../lessonPlanning/LessonActivityDetail
 import { LessonPlanConfirmationPage } from '../lessonPlanning/LessonPlanConfirmationPage.tsx'
 import { BoardLandingPage } from '../board/BoardLandingPage.tsx'
 import { TeacherBoardPage } from '../board/TeacherBoardPage.tsx'
+import { StudentDiagnosticPage } from '../board/StudentDiagnosticPage.tsx'
 
 const moduleItems = navigationItems.slice(1).filter((item) => item.id !== 'students' && item.id !== 'schedule' && item.id !== 'materials' && item.id !== 'lesson-plans' && item.id !== 'board')
 
@@ -79,6 +80,7 @@ export function AppRoutes() {
           <Route path="lesson-plans/:lessonPlanId/confirmation" element={<LessonPlanConfirmationPage />} />
           <Route path="board" element={<BoardLandingPage />} />
           <Route path="board/sessions/:lessonSessionId" element={<TeacherBoardPage />} />
+          <Route path="board/sessions/:lessonSessionId/participants/:participantId/diagnostic" element={<StudentDiagnosticPage />} />
           {moduleItems.map((item) => (
             <Route
               key={item.id}

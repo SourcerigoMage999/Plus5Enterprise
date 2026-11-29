@@ -134,6 +134,27 @@ Ovo nisu pitanja koja AI smije sam riješiti pretpostavkom. Svako pitanje koje u
   Evidence emissiona zaključani su u `UNIVERSAL_ACTIVITY_RUNTIME.md`. Self-paced i udaljeni
   Student kanal ostaju za zasebnu buduću odluku. Teacher-assessed Evidence, closure i
   finalization ostaju Phase 10.5/11.
+- **RIJEŠENO 2026-11-29 — Phase 10.3, ADR-0035:** SA je odobrio opseg prikaza, povijest
+  ispravaka, Deferred vidljivost, pravila signala i ovlasti. Canonical
+  `LIVE_STUDENT_DIAGNOSTIC.md` uključuje provjeru izvornog DOCX-a i PNG-a 6.3.
+  Dokumentacijski gate je prošao uz TECH-10.3-01 i TECH-10.3-02. Bilješke, follow-up,
+  hintovi i mjerenje vremena ostaju za zasebne contracte.
+- **OTVORENO — Phase 10.4, Live Lesson Summary:** SA contract treba definirati:
+  - polaznu exact Ready verziju za usporedbu te što ulazi u izvedeni redoslijed,
+    stvarno i preostalo trajanje, uključujući pauze, preskakanje i ad-hoc aktivnosti;
+  - kako se `Partial` računa u brojevima aktivnosti i agregatima napretka;
+  - jedinicu i nazivnik operativne točnosti pri ponovljenim pokušajima, ispravcima,
+    promjenama materijala, izostanku predaje i neobjavljenom Deferred feedbacku;
+  - grupni zbir i prikaz po sudioniku, uključujući sudionike bez predaje i miješanu
+    vidljivost feedbacka;
+  - usporedbu planiranih materijala sa stvarnim exact-version segmentima, uključujući
+    zamjenu, povratak na ranije korištenu verziju i povijesnu katalošku nedostupnost.
+  Izvorni DOCX i PNG 6.4 prikazuju i procjenu izvedivosti, preporuke, bilješke,
+  self-paced osvježavanje i prijenos u sljedeći sat. SA contract treba odrediti
+  v1 granicu tih elemenata, oslanjajući se na postojeći runtime. Source primjer
+  opcionalnog razloga za preskakanje razlikuje se od zaključanog Phase 10.2 pravila
+  o obveznom razlogu. Phase 10.2 pravilo ostaje mjerodavno za postojeću Board akciju.
+  Sažetak je read-only. Evidence, Mastery i završetak sata ostaju izvan 10.4.
 - Povijest sati: immutable historical Task/Material version references i void/audit semantics
 - Domaće zadaće: Assignment/Submission, participant access, versioning i Evidence contract
 - Poruke: participants, permissions, private broadcast replies, attachments, retention i delivery

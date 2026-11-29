@@ -1080,18 +1080,31 @@ i frontend testovima. SA prihvaćanje temelji se na dostavljenoj dokumentaciji i
 validaciji. Novi produkcijski deployment ostaje blokiran zasebnim nalazom
 `SEC-MAINT-001`. Dokazi su u `summaries/PHASE_10.2_UNIVERSAL_ACTIVITY_RUNTIME_SUMMARY.md`.
 
-## 10.3 Live student diagnostic — TODO / SA DOCUMENTATION GATE
+## 10.3 Live student diagnostic — FINAL LOCKED
 
-Prije implementacije SA contract mora definirati individualni dijagnostički prikaz,
-efektivne ispravke, vidljivost Deferred feedbacka i zaštitu podataka učenika. Prikaz
-čita postojeće Attempts i runtime stanje te čuva povijesne odgovore. Izračun Masteryja
-izvan je scopea.
+SA odluke od 2026-11-29 integrirane su u `LIVE_STUDENT_DIAGNOSTIC.md` i ADR-0035.
+Contract pokriva jedan autorizirani participant, aktivnosti istog sata, točne verzije,
+izvorni i efektivni odgovor, Deferred redakciju na serveru i konzervativni signal
+poteškoće. Izvorni DOCX i canonical PNG ekrana 6.3 provjereni su. SA dokumentacijski
+gate prošao je 2026-11-29. Odobrenje za implementaciju uključuje TECH-10.3-01 i TECH-10.3-02.
 
-## 10.4 Live lesson summary and plan-vs-executed view — TODO
+**Acceptance 10.3: FINAL LOCKED — SA odobreno 2026-11-29.** SA je prihvatio
+kompatibilnost contracta i postojeće dokaze prema STRICT VALIDATION BUDGET-u.
+Ciljani API, stvarni SQL, frontend i desktop/mobile visual acceptance prošli su. Dokazi su u
+`summaries/PHASE_10.3_LIVE_STUDENT_DIAGNOSTIC_SUMMARY.md` i `visual-acceptance/phase-10.3/`.
+
+## 10.4 Live lesson summary and plan-vs-executed view — DOCUMENTATION GATE PENDING
+
+SA je odobrio početak dokumentacijskog gatea. Izvorni DOCX i canonical PNG ekrana 6.4 pregledani su.
+Implementacija čeka SA contract za planirano i izvedeno, djelomične aktivnosti,
+operativnu točnost, grupne rezultate i povijest promjena materijala. Otvorene odluke
+evidentirane su u `OPEN_QUESTIONS.md`. Čitanje sažetka ne stvara Evidence, ne računa
+Mastery i ne završava sat.
+
 ## 10.5 Lesson closure, Evidence finalization and follow-up — TODO
 
-**Preostali Phase 10 gateovi:** Phase 10.3 i 10.4 koriste runtime i Attempt podatke
-za individualnu dijagnostiku i sažetak izvedenog sata. Phase 10.5/11 zaključavaju završetak,
+**Preostali Phase 10 gateovi:** Phase 10.4 čeka SA contract sažetka izvedenog sata.
+Phase 10.5/11 zaključavaju završetak,
 void, teacher-assessed Evidence i Evidence finalization/invalidation audit.
 `Completion`, `Accuracy` i `Mastery` ostaju odvojeni koncepti.
 

@@ -1,0 +1,37 @@
+{
+  "phase": "10.3",
+  "realLogin": true,
+  "realApi": true,
+  "realSql": true,
+  "apiInterception": false,
+  "domMutation": false,
+  "browserBusinessWrites": 0,
+  "errors": [],
+  "screens": [
+    {
+      "size": "desktop",
+      "viewportWidth": 1536,
+      "viewportHeight": 1024,
+      "clientWidth": 1536,
+      "scrollWidth": 1536,
+      "actionsProfileOverlap": false,
+      "captureScrollY": 0,
+      "diagnosticStatus": 200,
+      "correctionVisible": true,
+      "returnedToBoard": true
+    },
+    {
+      "size": "mobile",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "actionsProfileOverlap": false,
+      "captureScrollY": 1134,
+      "diagnosticStatus": 200,
+      "correctionVisible": true,
+      "returnedToBoard": true
+    }
+  ],
+  "canonicalSha256": "699fc74b5e7470c509b669fe827514e557e96b4dc40c4e74b74f6047cafd1a78"
+}

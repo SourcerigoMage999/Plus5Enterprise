@@ -56,6 +56,7 @@ public static class PersistenceServiceCollectionExtensions
                 }));
 
         services.AddScoped<ILessonSessionService, EfLessonSessionService>();
+        services.AddScoped<IStudentDiagnosticQuery, EfStudentDiagnosticQuery>();
         services.AddScoped<IActivityRuntimeService, EfActivityRuntimeService>();
 
         var dataProtection = services.AddDataProtection()

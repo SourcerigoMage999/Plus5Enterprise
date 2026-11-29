@@ -22,6 +22,7 @@ public static class LessonSessionEndpoints
             .RequireAuthorization(IdentityServiceExtensions.TeacherPolicy);
         group.MapGet("/active", ActiveAsync);
         group.MapGet("/{lessonSessionId:guid}", GetAsync);
+        group.MapGet("/{lessonSessionId:guid}/participants/{participantId:guid}/diagnostic", StudentDiagnosticEndpoint.ReadAsync);
         group.MapGet("/{lessonSessionId:guid}/knowledge-blocks", GetRuntimeKnowledgeBlocksAsync);
         group.MapGet("/{lessonSessionId:guid}/activities/{activityId:guid}/instruction", GetRuntimeInstructionAsync);
         group.MapPost("/{lessonSessionId:guid}/mutations", MutateAsync)

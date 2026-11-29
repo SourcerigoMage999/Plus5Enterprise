@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../api/apiClient.ts'
 import { getLessonSession, reorderLessonSessionTimeline, type LessonSession } from './boardApi.ts'
 import { ActivityRuntime } from './ActivityRuntime.tsx'
@@ -9,13 +9,14 @@ type SaveState = 'saved' | 'saving' | 'offline' | 'conflict'
 
 export function TeacherBoardPage() {
   const { lessonSessionId = '' } = useParams()
+  const [boardSearch] = useSearchParams()
   const [view, setView] = useState<LessonSession | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>(navigator.onLine ? 'saved' : 'offline')
   const [clock, setClock] = useState(() => Date.now())
-  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null)
-  const [showAdd, setShowAdd] = useState(false)
+  const [selectedActivityId, setSelectedActivityId] = useState(boardSearch.get('activity'))
+  const [showAdd, setShowAdd] = useState(boardSearch.get('panel') === 'knowledge-block')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -88,12 +89,21 @@ export function TeacherBoardPage() {
       </li>)}</ol><button type="button" onClick={() => setShowAdd(current => !current)} aria-expanded={showAdd}>+ Dodaj aktivnost</button></aside>
       <ActivityRuntime view={view}
         activity={selectedActivity}
+        requestedTaskId={boardSearch.get('task')}
         showAdd={showAdd} onCloseAdd={() => setShowAdd(false)}
         onUpdated={updated => { setView(updated); setSaveState('saved') }}
         onSelectActive={() => setSelectedActivityId(null)} />
       <aside className="teacher-board-participants">
         <h2>{view.participantType === 'student' ? 'Učenik' : 'Grupa'}</h2>
         <div><span className="teacher-board-avatar">{initials(view.participantName)}</span><strong>{view.participantName}</strong></div>
+        {(view.participants ?? []).length > 0 && <section aria-label="Pregled rada učenika">
+          <h3>Pregled rada učenika</h3>
+          <ul className="runtime-progress">{view.participants.map(participant => <li key={participant.id}>
+            <Link to={`/board/sessions/${view.id}/participants/${participant.id}/diagnostic${selectedActivity ? `?activity=${selectedActivity.id}` : ''}`}>
+              {participant.name}
+            </Link>
+          </li>)}</ul>
+        </section>}
         {selectedActivity?.showProgressOnBoard && (selectedActivity.progress ?? []).length > 0 && <section>
           <h3>Napredak učenika</h3>
           <ul className="runtime-progress">{selectedActivity.progress.map(item => <li key={item.participantId}>

@@ -18,7 +18,7 @@ using TeachingProgram = Plus5.Domain.Teaching.Program;
 
 namespace Plus5.Api.Tests.LessonSessions;
 
-public sealed class LessonSessionRuntimeTests
+public sealed partial class LessonSessionRuntimeTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 15, 9, 0, 0, TimeSpan.Zero);
 

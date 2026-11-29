@@ -1,5 +1,18 @@
 # DECISION_LOG
 
+### ADR-0035 — Read-only Live Student Diagnostic scoped to one participant
+- **Datum:** 2026-11-29
+- **Status:** Accepted — Phase 10.3 documentation gate passed 2026-11-29.
+- **Opseg:** Odabrana aktivnost ili sve aktivnosti istog sata. Exact segmenti materijala i
+  verzije zadatka čuvaju odvojenu povijest. Izvorni i efektivni odgovor te odobrena povijest
+  ispravaka dostupni su samo ovlaštenom učitelju.
+- **Vidljivost:** Deferred zaklanja rezultat i izvedene pokazatelje na serveru do objave.
+  Moguća poteškoća traži najmanje dvije predaje i zadnji efektivni netočan rezultat uz
+  vidljiv feedback. Signal ne pokreće Evidence, Mastery ni automatsku intervenciju.
+- **Pristup:** Postojeći Teacher auth, vlasništvo sesije, članstvo sudionika i ograničena
+  projekcija s keyset paginacijom. Povijesno čitanje slijedi kasniji closure contract.
+  Detalji i usporedba s izvornim ekranom su u `LIVE_STUDENT_DIAGNOSTIC.md`.
+
 ### ADR-0034 — Teacher-mediated Universal Activity Runtime and immutable Attempts
 - **Datum:** 2026-11-19
 - **Status:** Accepted — Phase 10.2 canonical contract.
