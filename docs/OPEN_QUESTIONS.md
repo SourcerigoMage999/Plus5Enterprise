@@ -1,14 +1,20 @@
 # OPEN_QUESTIONS
 
-## Security maintenance — existing .NET transitive advisory
+## SEC-MAINT-001 — postojeći .NET transitive advisories
 
 Tijekom Phase 7.5 restorea NuGet je prijavio postojeće advisoryje za transitive
 `System.Security.Cryptography.Pkcs 10.0.11` i `System.Security.Cryptography.Xml 10.0.11`;
 Phase 7.8 Docker restore dodatno ih je potvrdio te prijavio i transitive
 `System.Security.Cryptography.Pkcs 9.0.11` u postojećem grafu. Phase 7.5/7.8 ne mijenjaju
 dependency graph i ne uvode te pakete, pa upgrade nije dio feature scopea. Solution Architect
-treba zasebno odrediti maintenance termin i usklađeni .NET package patch; finding ne mijenja
-njihov business acceptance.
+potvrdio je 2026-11-29 da nalaz ne blokira Phase 10.2 acceptance ni FINAL LOCK, uz
+obavezan zaseban maintenance prije novog produkcijskog deploymenta.
+
+**Status: OPEN — produkcijski deployment blokiran.** Standardni Docker restore/build
+aktualne aplikacije završava s `NU1902`/`NU1903`. Zaseban maintenance utvrđuje patched
+verzije paketa, reproducira restore, primjenjuje minimalni kompatibilni patch i potvrđuje
+ciljane dependency/security provjere te Docker smoke. NuGet audit, `NU1902`/`NU1903`
+i warnings-as-errors ostaju uključeni.
 
 ## Engineering maintenance — pre-existing Presentation contract boundary
 
@@ -122,6 +128,12 @@ Ovo nisu pitanja koja AI smije sam riješiti pretpostavkom. Svako pitanje koje u
   revision concurrency i recovery zaključani su u `LESSON_SESSION_RUNTIME.md`. Activity/
   Attempt runtime ostaje Phase 10.2; Completed void, Evidence finalization/invalidation i
   closure audit ostaju otvoreni Phase 10.5/11 gate.
+- **RIJEŠENO 2026-11-19 — Phase 10.2, ADR-0034:** Teacher-mediated teacher-led universal
+  activity runtime, single-choice v1 renderer, participant snapshot, kontrolirani activity
+  lifecycle, append-only material usage, immutable idempotent Attempt i zabrana automatskog
+  Evidence emissiona zaključani su u `UNIVERSAL_ACTIVITY_RUNTIME.md`. Self-paced i udaljeni
+  Student kanal ostaju za zasebnu buduću odluku. Teacher-assessed Evidence, closure i
+  finalization ostaju Phase 10.5/11.
 - Povijest sati: immutable historical Task/Material version references i void/audit semantics
 - Domaće zadaće: Assignment/Submission, participant access, versioning i Evidence contract
 - Poruke: participants, permissions, private broadcast replies, attachments, retention i delivery

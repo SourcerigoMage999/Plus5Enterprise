@@ -41,7 +41,18 @@ public sealed class LessonSessionOperation
     public DateTimeOffset CommittedAtUtc { get; private set; }
 }
 
-public enum LessonSessionOperationType { Start = 1, ReorderTimeline = 2 }
+public enum LessonSessionOperationType
+{
+    Start = 1,
+    ReorderTimeline = 2,
+    ActivityTransition = 3,
+    AddAdHocActivity = 4,
+    ChangeMaterial = 5,
+    SelectTask = 6,
+    SubmitAttempt = 7,
+    ReleaseFeedback = 8,
+    CorrectAttempt = 9,
+}
 
 public sealed class LessonSessionAuditEvent
 {

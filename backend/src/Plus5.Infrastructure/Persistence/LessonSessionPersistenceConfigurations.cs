@@ -73,7 +73,12 @@ internal sealed class LessonSessionActivityConfiguration : IEntityTypeConfigurat
             table.HasCheckConstraint("CK_LessonSessionActivities_Duration", "[DurationMinutes] BETWEEN 1 AND 480");
             table.HasCheckConstraint("CK_LessonSessionActivities_Purpose", "[Purpose] BETWEEN 1 AND 6");
             table.HasCheckConstraint("CK_LessonSessionActivities_WorkMode", "[WorkMode] BETWEEN 1 AND 3");
+            table.HasCheckConstraint("CK_LessonSessionActivities_FeedbackMode", "[FeedbackMode] IN (1, 2)");
+            table.HasCheckConstraint("CK_LessonSessionActivities_FeedbackRelease", "[FeedbackReleasedAtUtc] IS NULL OR [FeedbackMode] = 2");
+            table.HasCheckConstraint("CK_LessonSessionActivities_RuntimeLifecycle", "([Status] = 1 AND [StartedAtUtc] IS NULL AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NULL AND [StatusReason] IS NULL) OR ([Status] = 2 AND [StartedAtUtc] IS NOT NULL AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NULL AND [StatusReason] IS NULL) OR ([Status] = 3 AND [StartedAtUtc] IS NOT NULL AND [PausedAtUtc] IS NOT NULL AND [CompletedAtUtc] IS NULL AND [StatusReason] IS NULL) OR ([Status] = 4 AND [StartedAtUtc] IS NOT NULL AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NOT NULL AND [StatusReason] IS NULL) OR ([Status] = 5 AND [StartedAtUtc] IS NOT NULL AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NOT NULL AND [StatusReason] IS NOT NULL) OR ([Status] = 6 AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NOT NULL AND [StatusReason] IS NOT NULL)");
+            table.HasCheckConstraint("CK_LessonSessionActivities_CurrentTask", "([CurrentAssessableTaskVersionId] IS NULL) OR ([CurrentMaterialVersionId] IS NOT NULL)");
             table.HasTrigger("TR_LessonSessionActivities_ProtectTerminal");
+            table.HasTrigger("TR_LessonSessionActivities_ProtectRuntime");
         });
         builder.HasKey(item => item.Id);
         builder.HasAlternateKey(item => new { item.LessonSessionId, item.Id });
@@ -88,7 +93,11 @@ internal sealed class LessonSessionActivityConfiguration : IEntityTypeConfigurat
         builder.Property(item => item.StudentInstructions).HasMaxLength(LessonActivity.InstructionsMaxLength);
         builder.Property(item => item.Notes).HasMaxLength(LessonActivity.NotesMaxLength);
         builder.Property(item => item.StartedAtUtc).HasPrecision(7);
+        builder.Property(item => item.PausedAtUtc).HasPrecision(7);
         builder.Property(item => item.CompletedAtUtc).HasPrecision(7);
+        builder.Property(item => item.StatusReason).HasMaxLength(LessonSessionActivity.StatusReasonMaxLength);
+        builder.Property(item => item.FeedbackMode).HasConversion<int>().IsRequired();
+        builder.Property(item => item.FeedbackReleasedAtUtc).HasPrecision(7);
         builder.HasOne<LessonSession>().WithMany().HasForeignKey(item => item.LessonSessionId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<LessonActivity>().WithMany().HasForeignKey(item => item.SourceLessonActivityId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<KnowledgeBlockVersion>().WithMany().HasForeignKey(item => item.KnowledgeBlockVersionId).OnDelete(DeleteBehavior.Restrict);
@@ -97,6 +106,23 @@ internal sealed class LessonSessionActivityConfiguration : IEntityTypeConfigurat
         builder.HasIndex(item => new { item.LessonSessionId, item.SourceLessonActivityId }).IsUnique()
             .HasFilter("[SourceLessonActivityId] IS NOT NULL")
             .HasDatabaseName("UX_LessonSessionActivities_Session_Source");
+        builder.HasIndex(item => item.LessonSessionId).IsUnique()
+            .HasFilter("[Status] = 2")
+            .HasDatabaseName("UX_LessonSessionActivities_Session_InProgress");
+        builder.HasOne<LessonSessionActivityAssessableTaskVersion>().WithMany()
+            .HasForeignKey(item => new
+            {
+                item.Id,
+                item.CurrentMaterialVersionId,
+                item.CurrentAssessableTaskVersionId,
+            })
+            .HasPrincipalKey(item => new
+            {
+                item.LessonSessionActivityId,
+                item.MaterialVersionId,
+                item.AssessableTaskVersionId,
+            })
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -137,7 +163,7 @@ internal sealed class LessonSessionOperationConfiguration : IEntityTypeConfigura
     {
         builder.ToTable("LessonSessionOperations", table =>
         {
-            table.HasCheckConstraint("CK_LessonSessionOperations_Type", "[OperationType] IN (1, 2)");
+            table.HasCheckConstraint("CK_LessonSessionOperations_Type", "[OperationType] BETWEEN 1 AND 9");
             table.HasCheckConstraint("CK_LessonSessionOperations_Revision", "[ExpectedRevision] >= 0 AND [AppliedRevision] > 0 AND [AppliedRevision] >= [ExpectedRevision]");
             table.HasTrigger("TR_LessonSessionOperations_Immutable");
         });

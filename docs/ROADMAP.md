@@ -1066,17 +1066,34 @@ lint/typecheck/build te desktop/mobile visual acceptance prolaze.
 **Acceptance 10.1: FINAL LOCKED — odobreno 2026-11-19.** Start i retry su idempotentni, calendar
 sync i runtime materialization su atomski, stale mutation vraća konflikt, recovery read ne
 mijenja stanje, a Phase 10.2–10.5 funkcije ostaju jasno odgođene.
-## 10.2 Universal activity runtime and Attempt capture — TODO
-## 10.3 Live student diagnostic — TODO
+## 10.2 Universal activity runtime and Attempt capture — FINAL LOCKED
+
+**Canonical contract:** `UNIVERSAL_ACTIVITY_RUNTIME.md`; ADR-0034. V1 je Teacher-mediated i
+teacher-led, s jednim procjenjivim `SINGLE_CHOICE_QUICK_CHECK` rendererom, individualnim
+participant progressom, kontroliranim activity lifecycleom, append-only material usage
+poviješću i immutable idempotentnim Attemptima. Attempt ne emitira EvidenceEvent.
+
+**Acceptance 10.2: FINAL LOCKED — SA odobreno 2026-11-29.** Ciljani backend 4/4
+(tri stvarna SQL testa), Architecture 4/4 i Frontend 5/5. Lokalni upgrade, EF provjere i
+desktop/mobile prikaz aktivne aktivnosti prolaze. Quick Check je provjeren ciljanim SQL
+i frontend testovima. SA prihvaćanje temelji se na dostavljenoj dokumentaciji i prijavljenoj
+validaciji. Novi produkcijski deployment ostaje blokiran zasebnim nalazom
+`SEC-MAINT-001`. Dokazi su u `summaries/PHASE_10.2_UNIVERSAL_ACTIVITY_RUNTIME_SUMMARY.md`.
+
+## 10.3 Live student diagnostic — TODO / SA DOCUMENTATION GATE
+
+Prije implementacije SA contract mora definirati individualni dijagnostički prikaz,
+efektivne ispravke, vidljivost Deferred feedbacka i zaštitu podataka učenika. Prikaz
+čita postojeće Attempts i runtime stanje te čuva povijesne odgovore. Izračun Masteryja
+izvan je scopea.
+
 ## 10.4 Live lesson summary and plan-vs-executed view — TODO
 ## 10.5 Lesson closure, Evidence finalization and follow-up — TODO
 
-**Preostali Phase 10 gateovi:** Phase 10.1 zaključao je `LessonSession` persistence,
-recovery/idempotency i exact `AssessableTaskVersion`/`MaterialVersion` reference. Phase 10.2
-mora formalizirati universal activity runtime, `Attempt` capture i granicu prema
-teacher-assessed Evidenceu; Phase 10.5/11 zaključavaju završetak, void te Evidence
-finalization/invalidation audit. `Completion`, `Accuracy` i `Mastery` ostaju odvojeni
-koncepti; `Attempt` nije automatski Evidence.
+**Preostali Phase 10 gateovi:** Phase 10.3 i 10.4 koriste runtime i Attempt podatke
+za individualnu dijagnostiku i sažetak izvedenog sata. Phase 10.5/11 zaključavaju završetak,
+void, teacher-assessed Evidence i Evidence finalization/invalidation audit.
+`Completion`, `Accuracy` i `Mastery` ostaju odvojeni koncepti.
 
 ---
 

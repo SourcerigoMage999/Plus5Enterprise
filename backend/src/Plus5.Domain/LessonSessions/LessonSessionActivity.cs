@@ -4,6 +4,7 @@ namespace Plus5.Domain.LessonSessions;
 
 public sealed class LessonSessionActivity
 {
+    public const int StatusReasonMaxLength = 500;
     private LessonSessionActivity() { }
 
     public LessonSessionActivity(Guid id, Guid lessonSessionId, Guid? sourceLessonActivityId,
@@ -30,6 +31,7 @@ public sealed class LessonSessionActivity
         Origin = origin;
         SortOrder = sortOrder;
         Status = LessonSessionActivityStatus.Pending;
+        FeedbackMode = LessonSessionFeedbackMode.Immediate;
         KnowledgeBlockVersionId = knowledgeBlockVersionId;
         Name = Required(name, LessonActivity.NameMaxLength, nameof(name));
         Purpose = purpose;
@@ -65,12 +67,100 @@ public sealed class LessonSessionActivity
     public bool ShowStudentInstructionsOnBoard { get; private set; }
     public bool ShowProgressOnBoard { get; private set; }
     public DateTimeOffset? StartedAtUtc { get; private set; }
+    public DateTimeOffset? PausedAtUtc { get; private set; }
     public DateTimeOffset? CompletedAtUtc { get; private set; }
+    public string? StatusReason { get; private set; }
+    public LessonSessionFeedbackMode FeedbackMode { get; private set; }
+    public DateTimeOffset? FeedbackReleasedAtUtc { get; private set; }
+    public Guid? CurrentMaterialVersionId { get; private set; }
+    public Guid? CurrentAssessableTaskVersionId { get; private set; }
 
     public void MoveTo(int sortOrder)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(sortOrder);
         SortOrder = sortOrder;
+    }
+
+    public void Start(DateTimeOffset startedAtUtc, LessonSessionFeedbackMode feedbackMode)
+    {
+        if (Status != LessonSessionActivityStatus.Pending)
+            throw new InvalidOperationException("Only a pending activity can start.");
+        Utc(startedAtUtc, nameof(startedAtUtc));
+        if (!Enum.IsDefined(feedbackMode)) throw new ArgumentOutOfRangeException(nameof(feedbackMode));
+        Status = LessonSessionActivityStatus.InProgress;
+        StartedAtUtc = startedAtUtc;
+        FeedbackMode = feedbackMode;
+    }
+
+    public void Pause(DateTimeOffset pausedAtUtc)
+    {
+        if (Status != LessonSessionActivityStatus.InProgress)
+            throw new InvalidOperationException("Only an in-progress activity can pause.");
+        Utc(pausedAtUtc, nameof(pausedAtUtc));
+        Status = LessonSessionActivityStatus.Paused;
+        PausedAtUtc = pausedAtUtc;
+    }
+
+    public void Resume(DateTimeOffset resumedAtUtc)
+    {
+        if (Status != LessonSessionActivityStatus.Paused)
+            throw new InvalidOperationException("Only a paused activity can resume.");
+        Utc(resumedAtUtc, nameof(resumedAtUtc));
+        Status = LessonSessionActivityStatus.InProgress;
+        PausedAtUtc = null;
+    }
+
+    public void Finish(LessonSessionActivityStatus terminalStatus, string? reason,
+        DateTimeOffset completedAtUtc)
+    {
+        if (terminalStatus is not (LessonSessionActivityStatus.Completed
+            or LessonSessionActivityStatus.Partial or LessonSessionActivityStatus.Skipped))
+            throw new ArgumentOutOfRangeException(nameof(terminalStatus));
+        if (terminalStatus == LessonSessionActivityStatus.Skipped)
+        {
+            if (Status is not (LessonSessionActivityStatus.Pending
+                or LessonSessionActivityStatus.InProgress or LessonSessionActivityStatus.Paused))
+                throw new InvalidOperationException("Activity cannot be skipped from its current state.");
+        }
+        else if (Status is not (LessonSessionActivityStatus.InProgress or LessonSessionActivityStatus.Paused))
+        {
+            throw new InvalidOperationException("Activity cannot finish from its current state.");
+        }
+
+        Utc(completedAtUtc, nameof(completedAtUtc));
+        var normalizedReason = Optional(reason, StatusReasonMaxLength, nameof(reason));
+        if (terminalStatus is LessonSessionActivityStatus.Partial or LessonSessionActivityStatus.Skipped
+            && normalizedReason is null)
+            throw new ArgumentException("Partial and skipped activities require a reason.", nameof(reason));
+        Status = terminalStatus;
+        StatusReason = normalizedReason;
+        CompletedAtUtc = completedAtUtc;
+        PausedAtUtc = null;
+    }
+
+    public void SelectTask(Guid materialVersionId, Guid assessableTaskVersionId)
+    {
+        if (Status is not (LessonSessionActivityStatus.InProgress or LessonSessionActivityStatus.Paused))
+            throw new InvalidOperationException("A task can be selected only in an active activity.");
+        if (materialVersionId == Guid.Empty || assessableTaskVersionId == Guid.Empty)
+            throw new ArgumentException("Identifiers are required.");
+        CurrentMaterialVersionId = materialVersionId;
+        CurrentAssessableTaskVersionId = assessableTaskVersionId;
+    }
+
+    public void ClearSelectedTask(Guid materialVersionId)
+    {
+        if (materialVersionId == Guid.Empty) throw new ArgumentException("Identifier is required.", nameof(materialVersionId));
+        CurrentMaterialVersionId = materialVersionId;
+        CurrentAssessableTaskVersionId = null;
+    }
+
+    public void ReleaseFeedback(DateTimeOffset releasedAtUtc)
+    {
+        if (FeedbackMode != LessonSessionFeedbackMode.Deferred || FeedbackReleasedAtUtc.HasValue)
+            throw new InvalidOperationException("Deferred feedback cannot be released.");
+        Utc(releasedAtUtc, nameof(releasedAtUtc));
+        FeedbackReleasedAtUtc = releasedAtUtc;
     }
 
     private static string Required(string? value, int maximum, string name)
@@ -88,6 +178,11 @@ public sealed class LessonSessionActivity
         if (normalized.Length > maximum) throw new ArgumentOutOfRangeException(name);
         return normalized;
     }
+
+    private static void Utc(DateTimeOffset value, string name)
+    {
+        if (value.Offset != TimeSpan.Zero) throw new ArgumentException("Timestamp must be UTC.", name);
+    }
 }
 
 public enum LessonSessionActivityOrigin { Planned = 1, AdHoc = 2 }
@@ -100,3 +195,4 @@ public enum LessonSessionActivityStatus
     Partial = 5,
     Skipped = 6,
 }
+public enum LessonSessionFeedbackMode { Immediate = 1, Deferred = 2 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../api/apiClient.ts'
 import { getLessonSession, reorderLessonSessionTimeline, type LessonSession } from './boardApi.ts'
+import { ActivityRuntime } from './ActivityRuntime.tsx'
 import './TeacherBoardPage.css'
 
 type SaveState = 'saved' | 'saving' | 'offline' | 'conflict'
@@ -13,6 +14,8 @@ export function TeacherBoardPage() {
   const [error, setError] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>(navigator.onLine ? 'saved' : 'offline')
   const [clock, setClock] = useState(() => Date.now())
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null)
+  const [showAdd, setShowAdd] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -60,6 +63,10 @@ export function TeacherBoardPage() {
   if (loading) return <section className="board-state">Učitavanje PLUS 5 Ploče…</section>
   if (!view) return <section className="board-state"><h1>Sat nije dostupan</h1>{error && <p role="alert">{error}</p>}<Link to="/board">Povratak na aktivne satove</Link></section>
 
+  const selectedActivity = view.activities.find(item => item.id === selectedActivityId)
+    ?? view.activities.find(item => item.status === 'InProgress')
+    ?? view.activities.find(item => item.status === 'Paused') ?? view.activities[0]
+
   return <section className="teacher-board" aria-labelledby="teacher-board-title">
     <nav aria-label="Putanja"><Link to="/board">PLUS 5 Ploča</Link><span>›</span><span>Aktivan sat</span></nav>
     <header className="teacher-board-hero">
@@ -76,11 +83,27 @@ export function TeacherBoardPage() {
     {error && <div className="board-inline-error" role="alert">{error}</div>}
     <div className="teacher-board-layout">
       <aside className="teacher-board-timeline"><div><h2>Plan sata</h2><span>{view.activities.length} aktivnosti</span></div><ol>{view.activities.map((activity, index) => <li key={activity.id}>
-        <span>{index + 1}</span><div><strong>{activity.name}</strong><small>{activity.durationMinutes} min · {purpose(activity.purpose)}</small><em>{status(activity.status)}</em></div>
+        <span>{index + 1}</span><div><button type="button" className="runtime-timeline-select" onClick={() => setSelectedActivityId(activity.id)}>{activity.name}</button><small>{activity.durationMinutes} min · {purpose(activity.purpose)}</small><em>{status(activity.status)}</em></div>
         <div className="board-order-actions"><button aria-label={`Pomakni ${activity.name} gore`} disabled={index === 0 || saveState === 'saving'} onClick={() => void move(activity.id, -1)}>↑</button><button aria-label={`Pomakni ${activity.name} dolje`} disabled={index === view.activities.length - 1 || saveState === 'saving'} onClick={() => void move(activity.id, 1)}>↓</button></div>
-      </li>)}</ol><button disabled>+ Dodaj aktivnost · Phase 10.2</button></aside>
-      <main className="teacher-board-workspace"><p>AKTIVNOST 1 / {view.activities.length}</p><h2>{view.activities[0]?.name}</h2><span>{view.activities[0]?.description ?? 'Aktivnost je spremna za izvođenje.'}</span><div><strong>Runtime aktivnosti dolazi u Phase 10.2</strong><p>Ovaj ekran sada pouzdano čuva exact Ready snapshot, timeline i recovery stanje bez stvaranja Attempta ili Evidencea.</p></div><button disabled>Pokreni aktivnost · Phase 10.2</button></main>
-      <aside className="teacher-board-participants"><h2>{view.participantType === 'student' ? 'Učenik' : 'Grupa'}</h2><div><span className="teacher-board-avatar">{initials(view.participantName)}</span><strong>{view.participantName}</strong><small>Runtime rezultat nije dostupan prije Phase 10.2</small></div><section><h3>Spremanje</h3><strong className={`board-save board-save--${saveState}`}>{saveLabel(saveState, view.lastCommittedAtUtc)}</strong><small>Revizija {view.revision}</small></section></aside>
+      </li>)}</ol><button type="button" onClick={() => setShowAdd(current => !current)} aria-expanded={showAdd}>+ Dodaj aktivnost</button></aside>
+      <ActivityRuntime view={view}
+        activity={selectedActivity}
+        showAdd={showAdd} onCloseAdd={() => setShowAdd(false)}
+        onUpdated={updated => { setView(updated); setSaveState('saved') }}
+        onSelectActive={() => setSelectedActivityId(null)} />
+      <aside className="teacher-board-participants">
+        <h2>{view.participantType === 'student' ? 'Učenik' : 'Grupa'}</h2>
+        <div><span className="teacher-board-avatar">{initials(view.participantName)}</span><strong>{view.participantName}</strong></div>
+        {selectedActivity?.showProgressOnBoard && (selectedActivity.progress ?? []).length > 0 && <section>
+          <h3>Napredak učenika</h3>
+          <ul className="runtime-progress">{selectedActivity.progress.map(item => <li key={item.participantId}>
+            <strong>{view.participants.find(participant => participant.id === item.participantId)?.name}</strong>
+            <small>{item.completedTasks} / {item.availableTasks} zadataka
+              {item.correctTasks !== null && item.completedTasks > 0 && ` · Točno ${item.correctTasks} / ${item.completedTasks}`}</small>
+          </li>)}</ul>
+        </section>}
+        <section><h3>Spremanje</h3><strong className={`board-save board-save--${saveState}`}>{saveLabel(saveState, view.lastCommittedAtUtc)}</strong><small>Revizija {view.revision}</small></section>
+      </aside>
     </div>
   </section>
 }

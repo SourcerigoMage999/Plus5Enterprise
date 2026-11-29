@@ -1505,12 +1505,17 @@ namespace Plus5.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Plus5.Domain.LessonSessions.LessonSessionActivity", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset?>("CompletedAtUtc")
                         .HasPrecision(7)
                         .HasColumnType("datetimeoffset(7)");
+
+                    b.Property<Guid?>("CurrentAssessableTaskVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("CurrentMaterialVersionId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Description")
                         .HasMaxLength(300)
@@ -1518,6 +1523,13 @@ namespace Plus5.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("int");
+
+                    b.Property<int>("FeedbackMode")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("FeedbackReleasedAtUtc")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
 
                     b.Property<Guid?>("KnowledgeBlockVersionId")
                         .HasColumnType("uniqueidentifier");
@@ -1536,6 +1548,10 @@ namespace Plus5.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Origin")
                         .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("PausedAtUtc")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
 
                     b.Property<int>("Purpose")
                         .HasColumnType("int");
@@ -1566,6 +1582,10 @@ namespace Plus5.Infrastructure.Persistence.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<string>("StatusReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("StudentInstructions")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -1579,9 +1599,12 @@ namespace Plus5.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasAlternateKey("LessonSessionId", "Id");
-
                     b.HasIndex("KnowledgeBlockVersionId");
+
+                    b.HasIndex("LessonSessionId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LessonSessionActivities_Session_InProgress")
+                        .HasFilter("[Status] = 2");
 
                     b.HasIndex("SourceLessonActivityId");
 
@@ -1594,15 +1617,26 @@ namespace Plus5.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UX_LessonSessionActivities_Session_Source")
                         .HasFilter("[SourceLessonActivityId] IS NOT NULL");
 
+                    b.HasIndex("Id", "CurrentMaterialVersionId", "CurrentAssessableTaskVersionId");
+
                     b.ToTable("LessonSessionActivities", null, t =>
                         {
                             t.HasTrigger("TR_LessonSessionActivities_ProtectTerminal");
+                            t.HasTrigger("TR_LessonSessionActivities_ProtectRuntime");
+
+                            t.HasCheckConstraint("CK_LessonSessionActivities_CurrentTask", "([CurrentAssessableTaskVersionId] IS NULL) OR ([CurrentMaterialVersionId] IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_LessonSessionActivities_Duration", "[DurationMinutes] BETWEEN 1 AND 480");
+
+                            t.HasCheckConstraint("CK_LessonSessionActivities_FeedbackMode", "[FeedbackMode] IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_LessonSessionActivities_FeedbackRelease", "[FeedbackReleasedAtUtc] IS NULL OR [FeedbackMode] = 2");
 
                             t.HasCheckConstraint("CK_LessonSessionActivities_Origin", "[Origin] IN (1, 2)");
 
                             t.HasCheckConstraint("CK_LessonSessionActivities_Purpose", "[Purpose] BETWEEN 1 AND 6");
+
+                            t.HasCheckConstraint("CK_LessonSessionActivities_RuntimeLifecycle", "([Status] = 1 AND [StartedAtUtc] IS NULL AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NULL AND [StatusReason] IS NULL) OR ([Status] = 2 AND [StartedAtUtc] IS NOT NULL AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NULL AND [StatusReason] IS NULL) OR ([Status] = 3 AND [StartedAtUtc] IS NOT NULL AND [PausedAtUtc] IS NOT NULL AND [CompletedAtUtc] IS NULL AND [StatusReason] IS NULL) OR ([Status] = 4 AND [StartedAtUtc] IS NOT NULL AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NOT NULL AND [StatusReason] IS NULL) OR ([Status] = 5 AND [StartedAtUtc] IS NOT NULL AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NOT NULL AND [StatusReason] IS NOT NULL) OR ([Status] = 6 AND [PausedAtUtc] IS NULL AND [CompletedAtUtc] IS NOT NULL AND [StatusReason] IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_LessonSessionActivities_SortOrder", "[SortOrder] >= 0");
 
@@ -1629,13 +1663,110 @@ namespace Plus5.Infrastructure.Persistence.Migrations
 
                     b.HasKey("LessonSessionActivityId", "AssessableTaskVersionId");
 
-                    b.HasIndex("LessonSessionActivityId", "MaterialVersionId");
-
                     b.HasIndex("MaterialVersionId", "AssessableTaskVersionId");
 
                     b.ToTable("LessonSessionActivityAssessableTaskVersions", null, t =>
                         {
                             t.HasTrigger("TR_LessonSessionActivityAssessableTaskVersions_Immutable");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.LessonSessionActivityAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<Guid>("LessonSessionActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("LessonSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("NewStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("OccurredAtUtc")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
+
+                    b.Property<int?>("OldStatus")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("TeacherAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherAccountId");
+
+                    b.HasIndex("LessonSessionId", "LessonSessionActivityId");
+
+                    b.HasIndex("LessonSessionActivityId", "OccurredAtUtc", "Id");
+
+                    b.ToTable("LessonSessionActivityAuditEvents", null, t =>
+                        {
+                            t.HasTrigger("TR_LessonSessionActivityAuditEvents_AppendOnly");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.LessonSessionActivityMaterialUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("EndedAtUtc")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
+
+                    b.Property<Guid>("LessonSessionActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("LessonSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MaterialVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("StartedAtUtc")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonSessionActivityId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LessonSessionActivityMaterialUsages_Open")
+                        .HasFilter("[EndedAtUtc] IS NULL");
+
+                    b.HasIndex("MaterialVersionId");
+
+                    b.HasIndex("LessonSessionId", "LessonSessionActivityId");
+
+                    b.HasIndex("LessonSessionActivityId", "StartedAtUtc", "Id");
+
+                    b.ToTable("LessonSessionActivityMaterialUsages", null, t =>
+                        {
+                            t.HasTrigger("TR_LessonSessionActivityMaterialUsages_ProtectHistory");
+
+                            t.HasCheckConstraint("CK_LessonSessionActivityMaterialUsages_Time", "[EndedAtUtc] IS NULL OR [EndedAtUtc] >= [StartedAtUtc]");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -1757,7 +1888,206 @@ namespace Plus5.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_LessonSessionOperations_Revision", "[ExpectedRevision] >= 0 AND [AppliedRevision] > 0 AND [AppliedRevision] >= [ExpectedRevision]");
 
-                            t.HasCheckConstraint("CK_LessonSessionOperations_Type", "[OperationType] IN (1, 2)");
+                            t.HasCheckConstraint("CK_LessonSessionOperations_Type", "[OperationType] BETWEEN 1 AND 9");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.LessonSessionParticipant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CapturedAtUtc")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
+
+                    b.Property<Guid>("LessonSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TeacherAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonSessionId", "StudentId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_LessonSessionParticipants_Session_Student");
+
+                    b.HasIndex("TeacherAccountId", "LessonSessionId");
+
+                    b.HasIndex("TeacherAccountId", "StudentId");
+
+                    b.ToTable("LessonSessionParticipants", null, t =>
+                        {
+                            t.HasTrigger("TR_LessonSessionParticipants_Immutable");
+                        });
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.StudentAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssessableTaskVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("EarnedPoints")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("LessonSessionActivityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("LessonSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("LessonSessionParticipantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MaterialUsageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MaterialVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("MaxPoints")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nchar(64)")
+                        .IsFixedLength();
+
+                    b.Property<int?>("ResponseTimeMilliseconds")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResponseTimeSource")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("SelectedOptionKey")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("nchar(1)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("SubmittedAtUtc")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonSessionId", "LessonSessionActivityId");
+
+                    b.HasIndex("LessonSessionId", "OperationId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_StudentAttempts_Session_Operation");
+
+                    b.HasIndex("LessonSessionActivityId", "MaterialVersionId", "AssessableTaskVersionId");
+
+                    b.HasIndex("LessonSessionActivityId", "MaterialVersionId", "MaterialUsageId");
+
+                    b.HasIndex("LessonSessionId", "LessonSessionParticipantId", "StudentId");
+
+                    b.HasIndex("LessonSessionActivityId", "StudentId", "AssessableTaskVersionId", "AttemptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_StudentAttempts_Activity_Student_Task_Number");
+
+                    b.ToTable("StudentAttempts", null, t =>
+                        {
+                            t.HasTrigger("TR_StudentAttempts_ProtectIntegrity");
+
+                            t.HasCheckConstraint("CK_StudentAttempts_Number", "[AttemptNumber] BETWEEN 1 AND 3");
+
+                            t.HasCheckConstraint("CK_StudentAttempts_Option", "LEN([SelectedOptionKey]) = 1 AND [SelectedOptionKey] LIKE '[A-H]'");
+
+                            t.HasCheckConstraint("CK_StudentAttempts_Points", "[MaxPoints] > 0 AND [EarnedPoints] >= 0 AND [EarnedPoints] <= [MaxPoints]");
+
+                            t.HasCheckConstraint("CK_StudentAttempts_ResponseTime", "([ResponseTimeMilliseconds] IS NULL AND [ResponseTimeSource] IS NULL) OR ([ResponseTimeMilliseconds] > 0 AND [ResponseTimeSource] IS NOT NULL)");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.StudentAttemptCorrection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CorrectedAtUtc")
+                        .HasPrecision(7)
+                        .HasColumnType("datetimeoffset(7)");
+
+                    b.Property<decimal>("EarnedPoints")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("LessonSessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("SelectedOptionKey")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("nchar(1)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("StudentAttemptId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TeacherAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeacherAccountId");
+
+                    b.HasIndex("LessonSessionId", "OperationId")
+                        .IsUnique();
+
+                    b.HasIndex("LessonSessionId", "StudentAttemptId");
+
+                    b.HasIndex("StudentAttemptId", "CorrectedAtUtc", "Id");
+
+                    b.ToTable("StudentAttemptCorrections", null, t =>
+                        {
+                            t.HasTrigger("TR_StudentAttemptCorrections_AppendOnly");
+
+                            t.HasCheckConstraint("CK_StudentAttemptCorrections_Option", "LEN([SelectedOptionKey]) = 1 AND [SelectedOptionKey] LIKE '[A-H]'");
+
+                            t.HasCheckConstraint("CK_StudentAttemptCorrections_Points", "[EarnedPoints] BETWEEN 0 AND 1");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -3954,6 +4284,12 @@ namespace Plus5.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("SourceLessonActivityId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Plus5.Domain.LessonSessions.LessonSessionActivityAssessableTaskVersion", null)
+                        .WithMany()
+                        .HasForeignKey("Id", "CurrentMaterialVersionId", "CurrentAssessableTaskVersionId")
+                        .HasPrincipalKey("LessonSessionActivityId", "MaterialVersionId", "AssessableTaskVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Plus5.Domain.LessonSessions.LessonSessionActivityAssessableTaskVersion", b =>
@@ -3968,6 +4304,38 @@ namespace Plus5.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("MaterialVersionId", "AssessableTaskVersionId")
                         .HasPrincipalKey("MaterialVersionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.LessonSessionActivityAuditEvent", b =>
+                {
+                    b.HasOne("Plus5.Domain.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.LessonSessions.LessonSessionActivity", null)
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId", "LessonSessionActivityId")
+                        .HasPrincipalKey("LessonSessionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.LessonSessionActivityMaterialUsage", b =>
+                {
+                    b.HasOne("Plus5.Domain.Materials.MaterialVersion", null)
+                        .WithMany()
+                        .HasForeignKey("MaterialVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.LessonSessions.LessonSessionActivity", null)
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId", "LessonSessionActivityId")
+                        .HasPrincipalKey("LessonSessionId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -4003,6 +4371,70 @@ namespace Plus5.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("TeacherAccountId", "LessonSessionId")
                         .HasPrincipalKey("TeacherAccountId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.LessonSessionParticipant", b =>
+                {
+                    b.HasOne("Plus5.Domain.LessonSessions.LessonSession", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherAccountId", "LessonSessionId")
+                        .HasPrincipalKey("TeacherAccountId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.Students.Student", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherAccountId", "StudentId")
+                        .HasPrincipalKey("TeacherAccountId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.StudentAttempt", b =>
+                {
+                    b.HasOne("Plus5.Domain.LessonSessions.LessonSessionActivity", null)
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId", "LessonSessionActivityId")
+                        .HasPrincipalKey("LessonSessionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.LessonSessions.LessonSessionActivityAssessableTaskVersion", null)
+                        .WithMany()
+                        .HasForeignKey("LessonSessionActivityId", "MaterialVersionId", "AssessableTaskVersionId")
+                        .HasPrincipalKey("LessonSessionActivityId", "MaterialVersionId", "AssessableTaskVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.LessonSessions.LessonSessionActivityMaterialUsage", null)
+                        .WithMany()
+                        .HasForeignKey("LessonSessionActivityId", "MaterialVersionId", "MaterialUsageId")
+                        .HasPrincipalKey("LessonSessionActivityId", "MaterialVersionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.LessonSessions.LessonSessionParticipant", null)
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId", "LessonSessionParticipantId", "StudentId")
+                        .HasPrincipalKey("LessonSessionId", "Id", "StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Plus5.Domain.LessonSessions.StudentAttemptCorrection", b =>
+                {
+                    b.HasOne("Plus5.Domain.Identity.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.LessonSessions.StudentAttempt", null)
+                        .WithMany()
+                        .HasForeignKey("LessonSessionId", "StudentAttemptId")
+                        .HasPrincipalKey("LessonSessionId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

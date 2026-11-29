@@ -381,3 +381,17 @@ serializable transakciji materializira Pending aktivnosti i exact reference te s
 `Session` prebacuje u `InProgress`. Revision i DB-backed operation fingerprint daju
 optimistic concurrency i idempotentni committed-save. Detalji su u
 `LESSON_SESSION_RUNTIME.md`.
+
+## Phase 10.2 Universal Activity Runtime
+
+`20261129182024_AddUniversalActivityRuntime` dodaje participant snapshot, exact segmente
+korištenja materijala, submitted Attempts, auditirane ispravke i Activity audit. Za postojeće
+sesije participant snapshot rekonstruira se prema kalendarskom trenutku starta i povijesnom
+intervalu članstva. Migracija inicijalizira prethodne Pending aktivnosti za Immediate feedback.
+
+Composite FK-ovi povezuju Attempt sa sudionikom istog sata, runtime aktivnošću, exact
+segmentom i exact TaskVersionom. Filtered unique indeksi štite jednu aktivnu aktivnost i jedan
+otvoreni segment po aktivnosti. Unique redni broj, SQL trigger i transakcijske aplikacijske
+brave čuvaju Attempt numbering, Retry i bodovanje. Rezultat, korekcije i audit čuvaju se
+append-only. Segment se može jednom zatvoriti bez prepisivanja prethodnog sadržaja. Command,
+ledger, audit i nova revizija spremaju se u istoj SQL transakciji.

@@ -1,5 +1,25 @@
 # DECISION_LOG
 
+### ADR-0034 — Teacher-mediated Universal Activity Runtime and immutable Attempts
+- **Datum:** 2026-11-19
+- **Status:** Accepted — Phase 10.2 canonical contract.
+- **Kontekst:** PLUS 5 Ploča mora izvoditi različite aktivnosti u jednom shellu, čuvati
+  stvarni individualni rad bez izmjene Ready plana i ne smije poistovjetiti Attempt,
+  accuracy, Evidence i Mastery.
+- **V1 renderer i identitet:** jedini procjenjivi renderer je
+  `SINGLE_CHOICE_QUICK_CHECK`. Teacher posreduje pri unosu i eksplicitno bira jednog
+  session Studenta; nema Student accounta ni remote kanala. Teacher-led runtime zadržava
+  odvojeni progress po Studentu.
+- **Attempt:** submitted zapis je immutable, veže exact activity/material usage/TaskVersion,
+  dobiva server AttemptNumber, najviše tri pokušaja i zabranu nakon točnog odgovora.
+  OperationId/fingerprint, revision i SQL concurrency štite retry i paralelni submit.
+- **Activity i provenance:** kontrolirani lifecycle dopušta najviše jednu InProgress
+  aktivnost. Ad-hoc intervencije i material replacement appendaju runtime/audit povijest;
+  ne mijenjaju LessonPlan.
+- **Evidence granica:** Phase 10.2 ne emitira EvidenceEvent niti mijenja Mastery/Readiness.
+  Closure, teacher-assessed Evidence i finalizacija ostaju Phase 10.5/11. Detalji:
+  `UNIVERSAL_ACTIVITY_RUNTIME.md`.
+
 ### ADR-0033 — Durable version-anchored LessonSession runtime and committed-save semantics
 - **Datum:** 2026-11-15
 - **Status:** Accepted — Phase 10.1 canonical contract.

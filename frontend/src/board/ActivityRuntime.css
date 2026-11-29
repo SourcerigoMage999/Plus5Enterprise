@@ -1,0 +1,23 @@
+.activity-runtime { min-width: 0; }
+.runtime-card { display: grid; gap: .75rem; padding: 1rem; margin-block: 1rem; border: 1px solid #d8e4ed; border-radius: .75rem; }
+.runtime-card h2, .runtime-card h3, .runtime-card p { margin: 0; overflow-wrap: anywhere; }
+.runtime-card label { display: grid; gap: .35rem; min-width: 0; }
+.runtime-card input, .runtime-card textarea, .runtime-card select { width: 100%; min-width: 0; padding: .55rem; border: 1px solid #c7d7e3; border-radius: .4rem; font: inherit; color: inherit; background: white; }
+.runtime-card button, .activity-runtime > button { min-height: 2.5rem; padding: .45rem .8rem; border: 1px solid #ccdceb; border-radius: .5rem; color: #103d6c; background: #f4f9fe; font-weight: 700; }
+.runtime-card button:disabled { opacity: .55; }
+.runtime-card button[type='submit'] { background: #ffca28; }
+.runtime-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.runtime-options { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.runtime-options button, .runtime-options span { display: block; width: 100%; overflow-wrap: anywhere; }
+.runtime-timeline-select { padding: 0; border: 0; color: inherit; background: transparent; text-align: start; font: inherit; font-weight: 800; overflow-wrap: anywhere; }
+.runtime-prompt { font-size: 1.25rem; font-weight: 800; }
+.runtime-preview { width: min(36rem, calc(100% - 2rem)); padding: 1.5rem; color: inherit; border: 1px solid #c7d7e3; border-radius: .75rem; }
+.runtime-preview::backdrop { background: #0b376899; }
+.teacher-board-timeline > button:not(:disabled) { color: #103d6c; background: #ffca28; }
+.runtime-progress { display: grid; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.runtime-progress li { display: grid; gap: .2rem; overflow-wrap: anywhere; }
+.runtime-instruction { display: grid; gap: .65rem; }
+.runtime-instruction p { white-space: pre-wrap; }
+.runtime-instruction-table { max-width: 100%; overflow-x: auto; }
+.runtime-instruction-table td { padding: .45rem; border: 1px solid #c7d7e3; }
+.teacher-board-participants section + section { margin-block-start: .75rem; }

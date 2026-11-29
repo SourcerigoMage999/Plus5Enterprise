@@ -119,6 +119,18 @@ public sealed class Plus5DbContext(DbContextOptions<Plus5DbContext> options)
 
     public DbSet<LessonSessionAuditEvent> LessonSessionAuditEvents => Set<LessonSessionAuditEvent>();
 
+    public DbSet<LessonSessionParticipant> LessonSessionParticipants => Set<LessonSessionParticipant>();
+
+    public DbSet<LessonSessionActivityMaterialUsage> LessonSessionActivityMaterialUsages =>
+        Set<LessonSessionActivityMaterialUsage>();
+
+    public DbSet<StudentAttempt> StudentAttempts => Set<StudentAttempt>();
+
+    public DbSet<StudentAttemptCorrection> StudentAttemptCorrections => Set<StudentAttemptCorrection>();
+
+    public DbSet<LessonSessionActivityAuditEvent> LessonSessionActivityAuditEvents =>
+        Set<LessonSessionActivityAuditEvent>();
+
     public DbSet<MasteryEstimate> MasteryEstimates => Set<MasteryEstimate>();
 
     public DbSet<KnowledgeAreaReadinessEstimate> KnowledgeAreaReadinessEstimates =>

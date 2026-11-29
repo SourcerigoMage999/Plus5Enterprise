@@ -14,8 +14,60 @@ public sealed record LessonSessionActivityView(
     string? StudentInstructions,
     bool ShowStudentInstructionsOnBoard,
     bool ShowProgressOnBoard,
+    string FeedbackMode,
+    DateTimeOffset? FeedbackReleasedAtUtc,
+    Guid? CurrentMaterialVersionId,
+    Guid? CurrentAssessableTaskVersionId,
+    string? StatusReason,
     IReadOnlyList<Guid> MaterialVersionIds,
-    IReadOnlyList<Guid> AssessableTaskVersionIds);
+    IReadOnlyList<Guid> AssessableTaskVersionIds,
+    IReadOnlyList<LessonSessionMaterialOptionView> PlannedMaterials,
+    IReadOnlyList<LessonSessionMaterialUsageView> MaterialUsages,
+    IReadOnlyList<LessonSessionTaskView> Tasks,
+    IReadOnlyList<StudentAttemptView> Attempts,
+    IReadOnlyList<LessonSessionProgressView> Progress);
+
+public sealed record LessonSessionMaterialOptionView(Guid Id, string Title, int VersionNumber);
+
+public sealed record LessonSessionProgressView(Guid ParticipantId, int CompletedTasks,
+    int AvailableTasks, int? CorrectTasks);
+
+public sealed record LessonSessionParticipantView(
+    Guid Id,
+    Guid StudentId,
+    string Name);
+
+public sealed record LessonSessionMaterialUsageView(
+    Guid Id,
+    Guid MaterialVersionId,
+    string Title,
+    int VersionNumber,
+    DateTimeOffset StartedAtUtc,
+    DateTimeOffset? EndedAtUtc);
+
+public sealed record LessonSessionTaskOptionView(string Key, string Text);
+
+public sealed record LessonSessionTaskView(
+    Guid Id,
+    Guid MaterialVersionId,
+    int SortOrder,
+    string Prompt,
+    string TaskTypeCode,
+    decimal MaxPoints,
+    IReadOnlyList<LessonSessionTaskOptionView> Options);
+
+public sealed record StudentAttemptView(
+    Guid Id,
+    Guid LessonSessionActivityId,
+    Guid LessonSessionParticipantId,
+    Guid StudentId,
+    Guid AssessableTaskVersionId,
+    int AttemptNumber,
+    string SelectedOptionKey,
+    bool? IsCorrect,
+    decimal? EarnedPoints,
+    decimal MaxPoints,
+    DateTimeOffset SubmittedAtUtc);
 
 public sealed record LessonSessionView(
     Guid Id,
@@ -34,6 +86,7 @@ public sealed record LessonSessionView(
     DateTimeOffset LastCommittedAtUtc,
     long Revision,
     string RowVersion,
+    IReadOnlyList<LessonSessionParticipantView> Participants,
     IReadOnlyList<LessonSessionActivityView> Activities);
 
 public sealed record ActiveLessonSessionView(
