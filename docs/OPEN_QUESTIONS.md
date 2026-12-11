@@ -139,22 +139,21 @@ Ovo nisu pitanja koja AI smije sam riješiti pretpostavkom. Svako pitanje koje u
   `LIVE_STUDENT_DIAGNOSTIC.md` uključuje provjeru izvornog DOCX-a i PNG-a 6.3.
   Dokumentacijski gate je prošao uz TECH-10.3-01 i TECH-10.3-02. Bilješke, follow-up,
   hintovi i mjerenje vremena ostaju za zasebne contracte.
-- **OTVORENO — Phase 10.4, Live Lesson Summary:** SA contract treba definirati:
-  - polaznu exact Ready verziju za usporedbu te što ulazi u izvedeni redoslijed,
-    stvarno i preostalo trajanje, uključujući pauze, preskakanje i ad-hoc aktivnosti;
-  - kako se `Partial` računa u brojevima aktivnosti i agregatima napretka;
-  - jedinicu i nazivnik operativne točnosti pri ponovljenim pokušajima, ispravcima,
-    promjenama materijala, izostanku predaje i neobjavljenom Deferred feedbacku;
-  - grupni zbir i prikaz po sudioniku, uključujući sudionike bez predaje i miješanu
-    vidljivost feedbacka;
-  - usporedbu planiranih materijala sa stvarnim exact-version segmentima, uključujući
-    zamjenu, povratak na ranije korištenu verziju i povijesnu katalošku nedostupnost.
-  Izvorni DOCX i PNG 6.4 prikazuju i procjenu izvedivosti, preporuke, bilješke,
-  self-paced osvježavanje i prijenos u sljedeći sat. SA contract treba odrediti
-  v1 granicu tih elemenata, oslanjajući se na postojeći runtime. Source primjer
-  opcionalnog razloga za preskakanje razlikuje se od zaključanog Phase 10.2 pravila
-  o obveznom razlogu. Phase 10.2 pravilo ostaje mjerodavno za postojeću Board akciju.
-  Sažetak je read-only. Evidence, Mastery i završetak sata ostaju izvan 10.4.
+- **RIJEŠENO 2026-12-11 — Phase 10.4, ADR-0036:** SA-10.4-01–05 odobravaju exact Ready
+  baseline i odvojene vremenske mjere, zaseban `Partial`, operativnu točnost s Deferred
+  redakcijom, grupne rezultate iz participant snapshota i exact-version povijest
+  materijala. [Canonical contract](LIVE_LESSON_SUMMARY.md) bilježi v1 granicu izvora 6.4.
+  Za postojeće `Partial` i `Skipped` akcije vrijedi obvezan razlog iz Phase 10.2.
+  Dokumentacijski gate prošao je 2026-12-11. Implementacija je odobrena.
+- **OTVORENO — Phase 10.5, Lesson closure:** SA contract treba definirati:
+  - obvezne podatke i potvrdu završetka, uključujući status cilja i neriješene aktivnosti;
+  - transakcijsku granicu završetka, provjeru revizije, ponovljeni zahtjev i prijelaz
+    povezanog kalendarskog Sessiona;
+  - prihvatljive pokušaje za Evidence finalization, teacher-assessed Evidence, odnos
+    prema neobjavljenom Deferred feedbacku te zaštitu od dvostruke finalizacije;
+  - audit i Evidence invalidation pri poništavanju završenog sata te granicu između Phase 10.5 i 11;
+  - opseg završnih bilješki, domaće zadaće i follow-upa u v1 te predaju potvrđenih podataka
+    povijesnom prikazu 7.2.
 - Povijest sati: immutable historical Task/Material version references i void/audit semantics
 - Domaće zadaće: Assignment/Submission, participant access, versioning i Evidence contract
 - Poruke: participants, permissions, private broadcast replies, attachments, retention i delivery

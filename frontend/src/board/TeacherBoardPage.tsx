@@ -73,7 +73,10 @@ export function TeacherBoardPage() {
     <header className="teacher-board-hero">
       <div><p>6.1 Ploča učitelja</p><h1 id="teacher-board-title">Ploča učitelja</h1><span>Vodite sat i zadržite sigurnu verzioniranu runtime povijest.</span></div>
       <span className="teacher-board-live">SAT U TIJEKU</span>
-      <div className="teacher-board-actions ds-page-actions--below-global-profile"><div><small>Vrijeme sata</small><strong>{elapsed}</strong></div><button disabled>Sažetak · Phase 10.4</button><button disabled>Završi sat · Phase 10.5</button></div>
+      <div className="teacher-board-actions ds-page-actions--below-global-profile"><div><small>Vrijeme sata</small><strong>{elapsed}</strong></div>
+        <Link className="board-summary-link" to={`/board/sessions/${view.id}/live-summary${selectedActivity
+          ? `?${new URLSearchParams({ returnActivity: selectedActivity.id })}` : ''}`}>Sažetak sata</Link>
+        <button disabled>Završi sat · Phase 10.5</button></div>
     </header>
     <section className="teacher-board-context">
       <div><small>{view.participantType === 'student' ? 'Učenik' : 'Grupa'}</small><strong>{view.participantName}</strong></div>

@@ -1,5 +1,25 @@
 # DECISION_LOG
 
+### ADR-0036 — Read-only Live Lesson Summary and plan-vs-executed metrics
+- **Datum:** 2026-12-11
+- **Status:** Accepted — Phase 10.4 documentation gate passed 2026-12-11.
+- **SA-10.4-01:** Usporedba polazi od exact Ready `LessonPlanVersionId` zapisanog pri startu.
+  Izvorni plan, trenutačni runtime redoslijed i kronologija starta prikazuju se odvojeno.
+  Proteklo vrijeme i preostalo planirano opterećenje imaju zasebne mjere. Aktivno trajanje
+  dostupno je samo iz potpunih audit intervala.
+- **SA-10.4-02:** `Partial` i `Skipped` imaju zasebne kategorije. U punu dovršenost ulazi
+  samo `Completed`.
+- **SA-10.4-03:** Operativna točnost koristi posljednji efektivni rezultat po sudioniku,
+  aktivnosti, segmentu materijala i exact Task verziji. Neobjavljeni Deferred feedback
+  skriva cijeli pokazatelj točnosti u obuhvaćenom opsegu, uključujući agregate.
+- **SA-10.4-04:** Grupni zbir računa se iz prihvatljivih opažanja izvornog participant
+  snapshota. Sudionici bez predaje prikazuju se zasebno uz nedostupnu točnost.
+- **SA-10.4-05:** Exact planirani attachmenti uspoređuju se s append-only usage segmentima.
+  Zamjene, povratak na raniju verziju i povijesna nedostupnost zadržavaju zasebne zapise.
+- **Granica:** Teacher-only, owner-scoped read model ostavlja runtime reviziju i izvorne
+  zapise netaknutima. Evidence, Mastery i završetak sata ostaju u zasebnim contractima.
+  Detalji i acceptance kriteriji su u [LIVE_LESSON_SUMMARY.md](LIVE_LESSON_SUMMARY.md).
+
 ### ADR-0035 — Read-only Live Student Diagnostic scoped to one participant
 - **Datum:** 2026-11-29
 - **Status:** Accepted — Phase 10.3 documentation gate passed 2026-11-29.

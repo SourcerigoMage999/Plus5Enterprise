@@ -1093,20 +1093,26 @@ kompatibilnost contracta i postojeće dokaze prema STRICT VALIDATION BUDGET-u.
 Ciljani API, stvarni SQL, frontend i desktop/mobile visual acceptance prošli su. Dokazi su u
 `summaries/PHASE_10.3_LIVE_STUDENT_DIAGNOSTIC_SUMMARY.md` i `visual-acceptance/phase-10.3/`.
 
-## 10.4 Live lesson summary and plan-vs-executed view — DOCUMENTATION GATE PENDING
+## 10.4 Live lesson summary and plan-vs-executed view — FINAL LOCKED
 
-SA je odobrio početak dokumentacijskog gatea. Izvorni DOCX i canonical PNG ekrana 6.4 pregledani su.
-Implementacija čeka SA contract za planirano i izvedeno, djelomične aktivnosti,
-operativnu točnost, grupne rezultate i povijest promjena materijala. Otvorene odluke
-evidentirane su u `OPEN_QUESTIONS.md`. Čitanje sažetka ne stvara Evidence, ne računa
-Mastery i ne završava sat.
+**Canonical contract:** [LIVE_LESSON_SUMMARY.md](LIVE_LESSON_SUMMARY.md), ADR-0036.
+SA je 2026-12-11 odobrio svih pet odluka o usporedbi plana i izvedbe, djelomičnim
+aktivnostima, operativnoj točnosti, grupnim rezultatima i povijesti materijala.
+Sažetak je read-only. Evidence, Mastery i završetak sata ostaju u zasebnim contractima.
 
-## 10.5 Lesson closure, Evidence finalization and follow-up — TODO
+**Documentation gate:** PASSED — SA odobrio implementaciju 2026-12-11.
 
-**Preostali Phase 10 gateovi:** Phase 10.4 čeka SA contract sažetka izvedenog sata.
-Phase 10.5/11 zaključavaju završetak,
-void, teacher-assessed Evidence i Evidence finalization/invalidation audit.
-`Completion`, `Accuracy` i `Mastery` ostaju odvojeni koncepti.
+**Acceptance 10.4: FINAL LOCKED — SA odobreno 2026-12-11.** Ciljani backend, stvarni SQL Server,
+architecture, frontend i vizualni gate prošli su. Dokazi su u [rezimeu faze](summaries/PHASE_10.4_LIVE_LESSON_SUMMARY.md)
+i [visual acceptance](visual-acceptance/phase-10.4/README.md).
+
+## 10.5 Lesson closure, Evidence finalization and follow-up — DOCUMENTATION GATE PENDING
+
+**Ulazni izvori:** [6.5 Završetak sata](source_specs/6.5_Zavrsetak_sata.md),
+[7.2 Detalj održanog sata](source_specs/7.2_Detalj_odrzanog_sata.md) i zaključani
+contracti Phase 10.1–10.4. Implementacija čeka zaseban SA contract za završetak,
+Evidence finalization, follow-up i granicu poništavanja s Phase 11.
+Otvorene odluke su u [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
 
 ---
 
