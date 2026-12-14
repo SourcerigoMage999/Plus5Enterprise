@@ -73,7 +73,7 @@ public sealed partial class EfLiveLessonSummaryQuery(Plus5DbContext db, TimeProv
         {
             LessonSessionStatus.InProgress => readAt,
             LessonSessionStatus.Completed => session.CompletedAtUtc,
-            LessonSessionStatus.Voided => session.VoidedAtUtc,
+            LessonSessionStatus.Voided => session.CompletedAtUtc ?? session.VoidedAtUtc,
             _ => null,
         };
         var transitions = TransitionRows(sessionId);

@@ -1106,23 +1106,43 @@ Sažetak je read-only. Evidence, Mastery i završetak sata ostaju u zasebnim con
 architecture, frontend i vizualni gate prošli su. Dokazi su u [rezimeu faze](summaries/PHASE_10.4_LIVE_LESSON_SUMMARY.md)
 i [visual acceptance](visual-acceptance/phase-10.4/README.md).
 
-## 10.5 Lesson closure, Evidence finalization and follow-up — DOCUMENTATION GATE PENDING
+## 10.5 Lesson closure, Evidence finalization and follow-up — FINAL LOCKED
 
-**Ulazni izvori:** [6.5 Završetak sata](source_specs/6.5_Zavrsetak_sata.md),
-[7.2 Detalj održanog sata](source_specs/7.2_Detalj_odrzanog_sata.md) i zaključani
-contracti Phase 10.1–10.4. Implementacija čeka zaseban SA contract za završetak,
-Evidence finalization, follow-up i granicu poništavanja s Phase 11.
-Otvorene odluke su u [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+**Canonical contract:** [LESSON_CLOSURE.md](LESSON_CLOSURE.md), ADR-0037.
+Odluke od 2026-12-13 pokrivaju eksplicitni završetak, atomsku Evidence finalizaciju
+i kalendarski `Held`, auditirani void, završne bilješke, tekstualni prijedlog domaće
+zadaće i follow-up. Povijesni prikaz 7.1/7.2 pripada Phase 11.
+
+**SA dokumentacijski review:** prihvaćen 2026-12-13. Odobren je tehnički preduvjet
+TECH-10.5-01–03 za eksplicitno vlasništvo SQL transakcije, Evidence i recalculation.
+**Technical gate: PASSED.** SA je prihvatio dokaze za sva tri uvjeta i odobrio punu implementaciju.
+[Rezime tehničkog gatea](summaries/PHASE_10.5_EVIDENCE_TRANSACTION_GATE_SUMMARY.md).
+
+**Acceptance 10.5: FINAL LOCKED — SA odobreno 2026-12-14.** SA je prihvatio dokumentaciju
+i prijavljene dokaze za backend, stvarni SQL Server, architecture, frontend, EF migraciju
+i desktop/mobile visual acceptance. Evidence transaction gate je zatvoren. `SEC-MAINT-001`
+ostaje zaseban blocker za novi produkcijski deployment. Dokazi su u [rezimeu faze](summaries/PHASE_10.5_LESSON_CLOSURE_SUMMARY.md)
+i [visual acceptance](visual-acceptance/phase-10.5/README.md).
 
 ---
 
-# PHASE 11 — Session History
+# PHASE 11 — Session History — DOCUMENTATION GATE OPEN
 
 ## 11.0 Detailed specification 7.1–7.2 — DOCUMENTED
+Izvori: [7.1 Povijest sati](source_specs/7.1_Povijest_sati.md) i
+[7.2 Detalj održanog sata](source_specs/7.2_Detalj_odrzanog_sata.md).
+
 ## 11.1 Completed Lesson Session history list — TODO
 ## 11.2 Completed lesson historical detail — TODO
 
-**Gate:** povijesni read model mora čuvati stvarno korištene Task/Material verzije, planirano naspram izvedenog, void/invalidation audit i isti Session context prema dossieru, homeworku, reportsima i financijama.
+**Dokumentacijski gate otvoren 2026-12-14.** Zaseban SA contract treba definirati
+učiteljski read-only pristup dovršenim i poništenim satima, popis, filtriranje,
+detalj i navigaciju. Povijesni prikaz čuva točan Ready plan i izvedbu, stvarno
+korištene Task/Material verzije, izvorne i efektivne Attempts, Deferred vidljivost
+te Evidence lineage i audit poništavanja. Veze prema dosjeu, zadaći, izvještajima
+i financijama zadržavaju isti Session context. Zaključani Phase 10.1–10.5 contracti
+ostaju mjerodavni za prikaz povijesnih rezultata. Implementacija 11.1 i 11.2 čeka
+odobrenje zasebnog SA contracta.
 
 ---
 

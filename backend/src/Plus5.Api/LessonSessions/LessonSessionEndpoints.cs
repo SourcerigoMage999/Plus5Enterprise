@@ -23,6 +23,14 @@ public static class LessonSessionEndpoints
         group.MapGet("/active", ActiveAsync);
         group.MapGet("/{lessonSessionId:guid}", GetAsync);
         group.MapGet("/{lessonSessionId:guid}/live-summary", LiveLessonSummaryEndpoint.ReadAsync);
+        group.MapGet("/{lessonSessionId:guid}/closure-preview", LessonClosureEndpoint.PreviewAsync);
+        group.MapGet("/{lessonSessionId:guid}/closure-record", LessonClosureEndpoint.RecordAsync);
+        group.MapPost("/{lessonSessionId:guid}/complete", LessonClosureEndpoint.CompleteAsync)
+            .WithMetadata(new RequestSizeLimitAttribute(4 * 1024 * 1024))
+            .AddEndpointFilter(ValidateCsrfAsync);
+        group.MapPost("/{lessonSessionId:guid}/void", LessonClosureEndpoint.VoidAsync)
+            .WithMetadata(new RequestSizeLimitAttribute(RuntimeBodyLimit))
+            .AddEndpointFilter(ValidateCsrfAsync);
         group.MapGet("/{lessonSessionId:guid}/participants/{participantId:guid}/diagnostic", StudentDiagnosticEndpoint.ReadAsync);
         group.MapGet("/{lessonSessionId:guid}/knowledge-blocks", GetRuntimeKnowledgeBlocksAsync);
         group.MapGet("/{lessonSessionId:guid}/activities/{activityId:guid}/instruction", GetRuntimeInstructionAsync);

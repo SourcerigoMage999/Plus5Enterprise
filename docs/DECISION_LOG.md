@@ -1,5 +1,27 @@
 # DECISION_LOG
 
+### ADR-0037 — Atomic lesson closure, explicit Evidence and audited void
+- **Datum:** 2026-12-13
+- **Status:** Accepted — SA dokumentacijski review i tehnički gate prihvaćeni. Puna implementacija odobrena.
+- **SA-10.5-01:** Vlasnik sata potvrđuje završetak i `GoalOutcome`. Otvorene aktivnosti
+  razrješavaju se postojećim Phase 10.2 naredbama prije završetka.
+- **SA-10.5-02:** Closure, odabrani Evidence, audit i idempotency ledger dijele jednu
+  `Serializable` transakciju. Povezani kalendarski Session prelazi u `Held` u istoj
+  transakciji. Retry istog zahtjeva vraća originalni commitani rezultat.
+- **SA-10.5-03:** Teacher eksplicitno uključuje prihvatljiv zadnji efektivni Quick Check
+  Attempt uz dokazivo porijeklo, metadata i leaf target. Kandidati s neobjavljenim
+  Deferred feedbackom ostaju neprihvatljivi, uz postojeću redakciju.
+- **SA-10.5-04:** Zaseban auditirani void završenog sata atomski invalidira samo njegove
+  još efektivne Evidence lance. Kalendarski Session zadržava `Held`. Phase 11
+  preuzima povijesne read modele i prikaz.
+- **SA-10.5-05:** Završne bilješke, tekstualni prijedlog domaće zadaće i follow-up
+  spremaju se uz closure radi povijesnog prikaza 7.2. Dodjela zadaće pripada Phase 12.
+- **Tehnički gate:** SA odluke TECH-10.5-01–03 uvode eksplicitno transakcijsko
+  vlasništvo. Standalone Evidence zadržava vlastitu transakciju. Closure ili void
+  poziva iste Evidence operacije u transakciji čiji je jedini vlasnik orkestracija,
+  uz isti Mastery/Readiness recalculation i postojeći idempotency contract.
+  Detalji i acceptance kriteriji su u [LESSON_CLOSURE.md](LESSON_CLOSURE.md).
+
 ### ADR-0036 — Read-only Live Lesson Summary and plan-vs-executed metrics
 - **Datum:** 2026-12-11
 - **Status:** Accepted — Phase 10.4 documentation gate passed 2026-12-11.

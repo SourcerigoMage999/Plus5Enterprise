@@ -52,6 +52,8 @@ public enum LessonSessionOperationType
     SubmitAttempt = 7,
     ReleaseFeedback = 8,
     CorrectAttempt = 9,
+    Complete = 10,
+    VoidCompleted = 11,
 }
 
 public sealed class LessonSessionAuditEvent

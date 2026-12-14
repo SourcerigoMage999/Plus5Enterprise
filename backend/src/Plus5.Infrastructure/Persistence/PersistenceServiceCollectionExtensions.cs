@@ -58,6 +58,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ILessonSessionService, EfLessonSessionService>();
         services.AddScoped<IStudentDiagnosticQuery, EfStudentDiagnosticQuery>();
         services.AddScoped<ILiveLessonSummaryQuery, EfLiveLessonSummaryQuery>();
+        services.AddScoped<ILessonClosureService, EfLessonClosureService>();
         services.AddScoped<IActivityRuntimeService, EfActivityRuntimeService>();
 
         var dataProtection = services.AddDataProtection()
@@ -124,7 +125,8 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IStudentCreationService, EfStudentCreationService>();
         services.AddScoped<IStudentDossierQuery, EfStudentDossierQuery>();
         services.AddScoped<IStudentEditingService, EfStudentEditingService>();
-        services.AddScoped<IEvidenceEmissionService, EfEvidenceEmissionService>();
+        services.AddScoped<EfEvidenceEmissionService>();
+        services.AddScoped<IEvidenceEmissionService>(provider => provider.GetRequiredService<EfEvidenceEmissionService>());
         services.AddScoped<IMasteryReadinessProjectionService, EfMasteryReadinessProjectionService>();
         services.AddScoped<IStudentReadinessQuery, EfStudentReadinessQuery>();
         services.AddScoped<IStudentKnowledgeDetailQuery, EfStudentKnowledgeDetailQuery>();

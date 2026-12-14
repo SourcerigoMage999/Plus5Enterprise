@@ -14,85 +14,92 @@ public sealed class EfEvidenceEmissionService(
     TimeProvider clock,
     IMasteryReadinessProjectionService readinessProjection) : IEvidenceEmissionService
 {
-    public async Task<EvidenceWriteResult> RecordObservationAsync(
+    public Task<EvidenceWriteResult> RecordObservationAsync(
+        Guid owner,
+        EvidenceObservationCommand command,
+        CancellationToken cancellationToken) =>
+        IsValidObservation(owner, command)
+            ? ExecuteStandaloneAsync(
+                () => RecordObservationCoreAsync(owner, command, cancellationToken),
+                mapInvalidOperationAsConflict: false, cancellationToken)
+            : Task.FromResult(Failure(EvidenceWriteFailure.Invalid));
+
+    /// <summary>
+    /// Writes and recalculates inside the caller's active Serializable transaction on this context.
+    /// The caller must commit on success or roll back and discard the unit of work on failure.
+    /// </summary>
+    public Task<EvidenceWriteResult> RecordObservationInTransactionAsync(
+        IDbContextTransaction callerTransaction,
         Guid owner,
         EvidenceObservationCommand command,
         CancellationToken cancellationToken)
     {
-        if (owner == Guid.Empty
-            || command.StudentId == Guid.Empty
-            || command.SourceId == Guid.Empty
-            || command.KnowledgeComponentIds is null)
+        RequireCallerTransaction(callerTransaction);
+        return IsValidObservation(owner, command)
+            ? ExecuteWriteAsync(
+                () => RecordObservationCoreAsync(owner, command, cancellationToken),
+                ownedTransaction: null, mapInvalidOperationAsConflict: false, cancellationToken)
+            : Task.FromResult(Failure(EvidenceWriteFailure.Invalid));
+    }
+
+    private static bool IsValidObservation(Guid owner, EvidenceObservationCommand command) =>
+        owner != Guid.Empty && command.StudentId != Guid.Empty && command.SourceId != Guid.Empty
+        && command.KnowledgeComponentIds is not null;
+
+    private async Task<EvidenceWriteResult> RecordObservationCoreAsync(
+        Guid owner,
+        EvidenceObservationCommand command,
+        CancellationToken cancellationToken)
+    {
+        if (!await db.Students.AnyAsync(
+                student => student.Id == command.StudentId
+                    && student.TeacherAccountId == owner,
+                cancellationToken))
+        {
+            return Failure(EvidenceWriteFailure.NotFound);
+        }
+
+        var normalizedSourceKind = NormalizeForLookup(command.SourceKind);
+        if (normalizedSourceKind is null)
         {
             return Failure(EvidenceWriteFailure.Invalid);
         }
 
-        await using var transaction = await BeginTransactionAsync(cancellationToken);
-        try
+        if (await db.EvidenceEvents.AnyAsync(
+                evidence => evidence.StudentId == command.StudentId
+                    && evidence.SourceKind == normalizedSourceKind
+                    && evidence.SourceId == command.SourceId
+                    && evidence.SupersedesEvidenceEventId == null,
+                cancellationToken))
         {
-            if (!await db.Students.AnyAsync(
-                    student => student.Id == command.StudentId
-                        && student.TeacherAccountId == owner,
-                    cancellationToken))
-            {
-                return Failure(EvidenceWriteFailure.NotFound);
-            }
-
-            var normalizedSourceKind = NormalizeForLookup(command.SourceKind);
-            if (normalizedSourceKind is null)
-            {
-                return Failure(EvidenceWriteFailure.Invalid);
-            }
-
-            if (await db.EvidenceEvents.AnyAsync(
-                    evidence => evidence.StudentId == command.StudentId
-                        && evidence.SourceKind == normalizedSourceKind
-                        && evidence.SourceId == command.SourceId
-                        && evidence.SupersedesEvidenceEventId == null,
-                    cancellationToken))
-            {
-                return Failure(EvidenceWriteFailure.DuplicateSource);
-            }
-
-            var targets = await LoadTargetsAsync(
-                command.KnowledgeComponentIds,
-                cancellationToken);
-            if (targets is null)
-            {
-                return Failure(EvidenceWriteFailure.InvalidKnowledgeTarget);
-            }
-
-            var evidenceEvent = EvidenceEvent.CreateObservation(
-                Guid.NewGuid(),
-                command.StudentId,
-                normalizedSourceKind,
-                command.SourceId,
-                command.OccurredAtUtc,
-                clock.GetUtcNow(),
-                CreateMetadata(command),
-                command.PerformanceScore,
-                targets);
-            AddEvidence(evidenceEvent);
-            await db.SaveChangesAsync(cancellationToken);
-            await readinessProjection.RecalculateAffectedAsync(
-                command.StudentId,
-                command.KnowledgeComponentIds,
-                cancellationToken);
-            await CommitAsync(transaction, cancellationToken);
-            return Success(evidenceEvent.Id);
+            return Failure(EvidenceWriteFailure.DuplicateSource);
         }
-        catch (ArgumentException)
+
+        var targets = await LoadTargetsAsync(
+            command.KnowledgeComponentIds,
+            cancellationToken);
+        if (targets is null)
         {
-            return Failure(EvidenceWriteFailure.Invalid);
+            return Failure(EvidenceWriteFailure.InvalidKnowledgeTarget);
         }
-        catch (DbUpdateException exception) when (IsDuplicateKey(exception))
-        {
-            return Failure(EvidenceWriteFailure.Conflict);
-        }
-        catch (SqlException exception) when (exception.Number == 1205)
-        {
-            return Failure(EvidenceWriteFailure.Conflict);
-        }
+
+        var evidenceEvent = EvidenceEvent.CreateObservation(
+            Guid.NewGuid(),
+            command.StudentId,
+            normalizedSourceKind,
+            command.SourceId,
+            command.OccurredAtUtc,
+            clock.GetUtcNow(),
+            CreateMetadata(command),
+            command.PerformanceScore,
+            targets);
+        AddEvidence(evidenceEvent);
+        await db.SaveChangesAsync(cancellationToken);
+        await readinessProjection.RecalculateAffectedAsync(
+            command.StudentId,
+            command.KnowledgeComponentIds,
+            cancellationToken);
+        return Success(evidenceEvent.Id);
     }
 
     public async Task<EvidenceWriteResult> CorrectAsync(
@@ -173,57 +180,112 @@ public sealed class EfEvidenceEmissionService(
         }
     }
 
-    public async Task<EvidenceWriteResult> InvalidateAsync(
+    public Task<EvidenceWriteResult> InvalidateAsync(
+        Guid owner,
+        EvidenceInvalidationCommand command,
+        CancellationToken cancellationToken) =>
+        IsValidInvalidation(owner, command)
+            ? ExecuteStandaloneAsync(
+                () => InvalidateCoreAsync(owner, command, cancellationToken),
+                mapInvalidOperationAsConflict: true, cancellationToken)
+            : Task.FromResult(Failure(EvidenceWriteFailure.Invalid));
+
+    /// <inheritdoc cref="RecordObservationInTransactionAsync"/>
+    public Task<EvidenceWriteResult> InvalidateInTransactionAsync(
+        IDbContextTransaction callerTransaction,
         Guid owner,
         EvidenceInvalidationCommand command,
         CancellationToken cancellationToken)
     {
-        if (owner == Guid.Empty || command.SupersededEvidenceEventId == Guid.Empty)
+        RequireCallerTransaction(callerTransaction);
+        return IsValidInvalidation(owner, command)
+            ? ExecuteWriteAsync(
+                () => InvalidateCoreAsync(owner, command, cancellationToken),
+                ownedTransaction: null, mapInvalidOperationAsConflict: true, cancellationToken)
+            : Task.FromResult(Failure(EvidenceWriteFailure.Invalid));
+    }
+
+    private static bool IsValidInvalidation(Guid owner, EvidenceInvalidationCommand command) =>
+        owner != Guid.Empty && command.SupersededEvidenceEventId != Guid.Empty;
+
+    private async Task<EvidenceWriteResult> InvalidateCoreAsync(
+        Guid owner,
+        EvidenceInvalidationCommand command,
+        CancellationToken cancellationToken)
+    {
+        var predecessor = await FindOwnedEvidenceAsync(
+            owner,
+            command.SupersededEvidenceEventId,
+            cancellationToken);
+        if (predecessor is null)
         {
-            return Failure(EvidenceWriteFailure.Invalid);
+            return Failure(EvidenceWriteFailure.NotFound);
         }
 
+        if (predecessor.Kind == EvidenceEventKind.Invalidation
+            || await HasSuccessorAsync(predecessor.Id, cancellationToken))
+        {
+            return Failure(EvidenceWriteFailure.Conflict);
+        }
+
+        var previousTargetIds = await LoadEvidenceTargetIdsAsync(
+            predecessor.Id,
+            cancellationToken);
+
+        var evidenceEvent = EvidenceEvent.CreateInvalidation(
+            Guid.NewGuid(),
+            predecessor,
+            clock.GetUtcNow(),
+            command.ReasonCode);
+        AddEvidence(evidenceEvent);
+        await db.SaveChangesAsync(cancellationToken);
+        await readinessProjection.RecalculateAffectedAsync(
+            predecessor.StudentId,
+            previousTargetIds,
+            cancellationToken);
+        return Success(evidenceEvent.Id);
+    }
+
+    private void RequireCallerTransaction(IDbContextTransaction callerTransaction)
+    {
+        ArgumentNullException.ThrowIfNull(callerTransaction);
+        if (!ReferenceEquals(db.Database.CurrentTransaction, callerTransaction)
+            || callerTransaction.GetDbTransaction().IsolationLevel != IsolationLevel.Serializable)
+        {
+            throw new InvalidOperationException("Evidence requires the caller's active Serializable transaction on this context.");
+        }
+    }
+
+    private async Task<EvidenceWriteResult> ExecuteStandaloneAsync(
+        Func<Task<EvidenceWriteResult>> write,
+        bool mapInvalidOperationAsConflict,
+        CancellationToken cancellationToken)
+    {
         await using var transaction = await BeginTransactionAsync(cancellationToken);
+        return await ExecuteWriteAsync(write, transaction, mapInvalidOperationAsConflict, cancellationToken);
+    }
+
+    private static async Task<EvidenceWriteResult> ExecuteWriteAsync(
+        Func<Task<EvidenceWriteResult>> write,
+        IDbContextTransaction? ownedTransaction,
+        bool mapInvalidOperationAsConflict,
+        CancellationToken cancellationToken)
+    {
         try
         {
-            var predecessor = await FindOwnedEvidenceAsync(
-                owner,
-                command.SupersededEvidenceEventId,
-                cancellationToken);
-            if (predecessor is null)
+            var result = await write();
+            if (result.Failure == EvidenceWriteFailure.None)
             {
-                return Failure(EvidenceWriteFailure.NotFound);
+                await CommitAsync(ownedTransaction, cancellationToken);
             }
 
-            if (predecessor.Kind == EvidenceEventKind.Invalidation
-                || await HasSuccessorAsync(predecessor.Id, cancellationToken))
-            {
-                return Failure(EvidenceWriteFailure.Conflict);
-            }
-
-            var previousTargetIds = await LoadEvidenceTargetIdsAsync(
-                predecessor.Id,
-                cancellationToken);
-
-            var evidenceEvent = EvidenceEvent.CreateInvalidation(
-                Guid.NewGuid(),
-                predecessor,
-                clock.GetUtcNow(),
-                command.ReasonCode);
-            AddEvidence(evidenceEvent);
-            await db.SaveChangesAsync(cancellationToken);
-            await readinessProjection.RecalculateAffectedAsync(
-                predecessor.StudentId,
-                previousTargetIds,
-                cancellationToken);
-            await CommitAsync(transaction, cancellationToken);
-            return Success(evidenceEvent.Id);
+            return result;
         }
         catch (ArgumentException)
         {
             return Failure(EvidenceWriteFailure.Invalid);
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException) when (mapInvalidOperationAsConflict)
         {
             return Failure(EvidenceWriteFailure.Conflict);
         }

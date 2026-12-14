@@ -13,7 +13,7 @@ using Plus5.Infrastructure.Readiness;
 
 namespace Plus5.Api.Tests.Evidence;
 
-public sealed class EvidenceEventSqlTests
+public sealed partial class EvidenceEventSqlTests
 {
     private const string PreviousMigration =
         "20260924130925_AddEvidenceEventModel";

@@ -67,16 +67,18 @@ export function TeacherBoardPage() {
   const selectedActivity = view.activities.find(item => item.id === selectedActivityId)
     ?? view.activities.find(item => item.status === 'InProgress')
     ?? view.activities.find(item => item.status === 'Paused') ?? view.activities[0]
+  const active = view.status === 'InProgress'
 
   return <section className="teacher-board" aria-labelledby="teacher-board-title">
-    <nav aria-label="Putanja"><Link to="/board">PLUS 5 Ploča</Link><span>›</span><span>Aktivan sat</span></nav>
+    <nav aria-label="Putanja"><Link to="/board">PLUS 5 Ploča</Link><span>›</span><span>{active ? 'Aktivan sat' : 'Povijest sata'}</span></nav>
     <header className="teacher-board-hero">
       <div><p>6.1 Ploča učitelja</p><h1 id="teacher-board-title">Ploča učitelja</h1><span>Vodite sat i zadržite sigurnu verzioniranu runtime povijest.</span></div>
-      <span className="teacher-board-live">SAT U TIJEKU</span>
-      <div className="teacher-board-actions ds-page-actions--below-global-profile"><div><small>Vrijeme sata</small><strong>{elapsed}</strong></div>
+      <span className="teacher-board-live">{active ? 'SAT U TIJEKU' : view.status === 'Voided' ? 'PONIŠTEN SAT' : 'ZAVRŠEN SAT'}</span>
+      <div className="teacher-board-actions ds-page-actions--below-global-profile">{active && <div><small>Vrijeme sata</small><strong>{elapsed}</strong></div>}
         <Link className="board-summary-link" to={`/board/sessions/${view.id}/live-summary${selectedActivity
           ? `?${new URLSearchParams({ returnActivity: selectedActivity.id })}` : ''}`}>Sažetak sata</Link>
-        <button disabled>Završi sat · Phase 10.5</button></div>
+        <Link className="board-summary-link" to={`/board/sessions/${view.id}/${active ? 'closure' : 'closure-record'}`}>
+          {active ? 'Završi sat' : 'Zapis završetka'}</Link></div>
     </header>
     <section className="teacher-board-context">
       <div><small>{view.participantType === 'student' ? 'Učenik' : 'Grupa'}</small><strong>{view.participantName}</strong></div>
@@ -88,12 +90,12 @@ export function TeacherBoardPage() {
     <div className="teacher-board-layout">
       <aside className="teacher-board-timeline"><div><h2>Plan sata</h2><span>{view.activities.length} aktivnosti</span></div><ol>{view.activities.map((activity, index) => <li key={activity.id}>
         <span>{index + 1}</span><div><button type="button" className="runtime-timeline-select" onClick={() => setSelectedActivityId(activity.id)}>{activity.name}</button><small>{activity.durationMinutes} min · {purpose(activity.purpose)}</small><em>{status(activity.status)}</em></div>
-        <div className="board-order-actions"><button aria-label={`Pomakni ${activity.name} gore`} disabled={index === 0 || saveState === 'saving'} onClick={() => void move(activity.id, -1)}>↑</button><button aria-label={`Pomakni ${activity.name} dolje`} disabled={index === view.activities.length - 1 || saveState === 'saving'} onClick={() => void move(activity.id, 1)}>↓</button></div>
-      </li>)}</ol><button type="button" onClick={() => setShowAdd(current => !current)} aria-expanded={showAdd}>+ Dodaj aktivnost</button></aside>
+        {active && <div className="board-order-actions"><button aria-label={`Pomakni ${activity.name} gore`} disabled={index === 0 || saveState === 'saving'} onClick={() => void move(activity.id, -1)}>↑</button><button aria-label={`Pomakni ${activity.name} dolje`} disabled={index === view.activities.length - 1 || saveState === 'saving'} onClick={() => void move(activity.id, 1)}>↓</button></div>}
+      </li>)}</ol>{active && <button type="button" onClick={() => setShowAdd(current => !current)} aria-expanded={showAdd}>+ Dodaj aktivnost</button>}</aside>
       <ActivityRuntime view={view}
         activity={selectedActivity}
         requestedTaskId={boardSearch.get('task')}
-        showAdd={showAdd} onCloseAdd={() => setShowAdd(false)}
+        showAdd={active && showAdd} onCloseAdd={() => setShowAdd(false)}
         onUpdated={updated => { setView(updated); setSaveState('saved') }}
         onSelectActive={() => setSelectedActivityId(null)} />
       <aside className="teacher-board-participants">

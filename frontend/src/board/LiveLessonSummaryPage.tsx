@@ -67,6 +67,8 @@ export function LiveLessonSummaryPage() {
       </div>
       <div className="live-summary-actions ds-page-actions--below-global-profile">
         <Link to={back}>← Natrag na Ploču</Link>
+        {summary && <Link to={`${board}/${summary.sessionStatus === 'InProgress' ? 'closure' : 'closure-record'}`}>
+          {summary.sessionStatus === 'InProgress' ? 'Završi sat' : 'Zapis završetka'}</Link>}
         <button type="button" onClick={() => setRevision(value => value + 1)} disabled={!current}>Osvježi sažetak</button>
       </div>
     </header>

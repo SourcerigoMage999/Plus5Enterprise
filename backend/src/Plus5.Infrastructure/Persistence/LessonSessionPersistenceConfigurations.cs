@@ -20,7 +20,7 @@ internal sealed class LessonSessionConfiguration : IEntityTypeConfiguration<Less
             table.HasCheckConstraint("CK_LessonSessions_Status", "[Status] IN (1, 2, 3)");
             table.HasCheckConstraint("CK_LessonSessions_Revision", "[Revision] > 0");
             table.HasCheckConstraint("CK_LessonSessions_CalendarSnapshot", "([CalendarSessionId] IS NULL AND [ScheduledStartsAtUtc] IS NULL AND [ScheduledEndsAtUtc] IS NULL AND [ScheduledTimeZoneId] IS NULL) OR ([CalendarSessionId] IS NOT NULL AND [ScheduledStartsAtUtc] IS NOT NULL AND [ScheduledEndsAtUtc] > [ScheduledStartsAtUtc] AND [ScheduledTimeZoneId] IS NOT NULL)");
-            table.HasCheckConstraint("CK_LessonSessions_Lifecycle", "([Status] = 1 AND [CompletedAtUtc] IS NULL AND [VoidedAtUtc] IS NULL AND [VoidReason] IS NULL) OR ([Status] = 2 AND [CompletedAtUtc] IS NOT NULL AND [VoidedAtUtc] IS NULL AND [VoidReason] IS NULL) OR ([Status] = 3 AND [CompletedAtUtc] IS NULL AND [VoidedAtUtc] IS NOT NULL AND [VoidReason] IS NOT NULL)");
+            table.HasCheckConstraint("CK_LessonSessions_Lifecycle", "([Status] = 1 AND [CompletedAtUtc] IS NULL AND [VoidedAtUtc] IS NULL AND [VoidReason] IS NULL) OR ([Status] = 2 AND [CompletedAtUtc] IS NOT NULL AND [VoidedAtUtc] IS NULL AND [VoidReason] IS NULL) OR ([Status] = 3 AND [VoidedAtUtc] IS NOT NULL AND [VoidReason] IS NOT NULL AND ([CompletedAtUtc] IS NULL OR [CompletedAtUtc] <= [VoidedAtUtc]))");
             table.HasTrigger("TR_LessonSessions_ProtectLifecycle");
         });
         builder.HasKey(item => item.Id);
@@ -163,7 +163,7 @@ internal sealed class LessonSessionOperationConfiguration : IEntityTypeConfigura
     {
         builder.ToTable("LessonSessionOperations", table =>
         {
-            table.HasCheckConstraint("CK_LessonSessionOperations_Type", "[OperationType] BETWEEN 1 AND 9");
+            table.HasCheckConstraint("CK_LessonSessionOperations_Type", "[OperationType] BETWEEN 1 AND 11");
             table.HasCheckConstraint("CK_LessonSessionOperations_Revision", "[ExpectedRevision] >= 0 AND [AppliedRevision] > 0 AND [AppliedRevision] >= [ExpectedRevision]");
             table.HasTrigger("TR_LessonSessionOperations_Immutable");
         });

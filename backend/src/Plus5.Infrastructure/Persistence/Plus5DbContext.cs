@@ -107,6 +107,10 @@ public sealed class Plus5DbContext(DbContextOptions<Plus5DbContext> options)
 
     public DbSet<LessonSession> LessonSessions => Set<LessonSession>();
 
+    public DbSet<LessonClosure> LessonClosures => Set<LessonClosure>();
+
+    public DbSet<LessonClosureDisposition> LessonClosureDispositions => Set<LessonClosureDisposition>();
+
     public DbSet<LessonSessionActivity> LessonSessionActivities => Set<LessonSessionActivity>();
 
     public DbSet<LessonSessionActivityMaterialVersion> LessonSessionActivityMaterialVersions =>

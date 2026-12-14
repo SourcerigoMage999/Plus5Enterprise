@@ -32,7 +32,7 @@ describe('PLUS 5 Teacher Board runtime', () => {
 
     expect(await screen.findByRole('heading', { name: 'Ploča učitelja' })).toBeInTheDocument()
     expect(screen.getByText('Ready snapshot')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Završi sat · Phase 10.5' })).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'Završi sat' })).toHaveAttribute('href', '/board/sessions/session-101/closure')
     expect(screen.getByRole('button', { name: '+ Dodaj aktivnost' })).toBeEnabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Pomakni Vježba gore' }))

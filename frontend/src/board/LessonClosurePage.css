@@ -1,0 +1,28 @@
+.lesson-closure-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.lesson-closure-column { display: grid; gap: 1rem; min-width: 0; }
+.lesson-closure-notice { padding: .8rem 1rem; border: 1px solid #bacfea; border-radius: .65rem; background: #f0f5fc; }
+.lesson-closure p.lesson-closure-notice { margin-bottom: 1rem; }
+.lesson-closure fieldset { display: grid; gap: .75rem; min-width: 0; border: 0; padding: 0; margin: .85rem 0 0; }
+.lesson-closure label { display: block; margin-top: .35rem; }
+.lesson-closure textarea, .lesson-closure select, .lesson-closure input[type='text'] {
+  display: block;
+  width: 100%;
+  margin-top: .35rem;
+  padding: .5rem;
+  border: 1px solid #b9cddd;
+  border-radius: .45rem;
+  background: #fff;
+  color: #0b3768;
+  font: inherit;
+}
+.lesson-closure table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: .8rem 0; text-align: left; }
+.lesson-closure th, .lesson-closure td { padding: .45rem; border-bottom: 1px solid #d9e5ed; overflow-wrap: anywhere; }
+.lesson-closure td small, .lesson-closure li > small { display: block; }
+.lesson-closure-candidates { padding: 0; list-style: none; }
+.lesson-closure-candidates > li { padding: .65rem; border: 1px solid #d9e5ed; border-radius: .55rem; margin-bottom: .65rem; }
+.lesson-closure-confirm { margin-top: 1rem; }
+.lesson-closure button.lesson-closure-primary { margin-top: .65rem; background: #ffca28; border-color: #ffca28; }
+.lesson-closure-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 850px) {
+  .lesson-closure-grid { grid-template-columns: minmax(0, 1fr); }
+}

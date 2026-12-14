@@ -145,15 +145,17 @@ Ovo nisu pitanja koja AI smije sam riješiti pretpostavkom. Svako pitanje koje u
   materijala. [Canonical contract](LIVE_LESSON_SUMMARY.md) bilježi v1 granicu izvora 6.4.
   Za postojeće `Partial` i `Skipped` akcije vrijedi obvezan razlog iz Phase 10.2.
   Dokumentacijski gate prošao je 2026-12-11. Implementacija je odobrena.
-- **OTVORENO — Phase 10.5, Lesson closure:** SA contract treba definirati:
-  - obvezne podatke i potvrdu završetka, uključujući status cilja i neriješene aktivnosti;
-  - transakcijsku granicu završetka, provjeru revizije, ponovljeni zahtjev i prijelaz
-    povezanog kalendarskog Sessiona;
-  - prihvatljive pokušaje za Evidence finalization, teacher-assessed Evidence, odnos
-    prema neobjavljenom Deferred feedbacku te zaštitu od dvostruke finalizacije;
-  - audit i Evidence invalidation pri poništavanju završenog sata te granicu između Phase 10.5 i 11;
-  - opseg završnih bilješki, domaće zadaće i follow-upa u v1 te predaju potvrđenih podataka
-    povijesnom prikazu 7.2.
+- **RIJEŠENO 2026-12-13 — Phase 10.5, ADR-0037:** SA-10.5-01–05 određuju potvrdu
+  završetka i status cilja, idempotentni atomski završetak s kalendarskim `Held`,
+  eksplicitnu kvalifikaciju Evidencea uz Deferred redakciju, auditirani void uz
+  očuvan `Held` te bilješke, prijedlog zadaće i follow-up u v1. [Canonical contract](LESSON_CLOSURE.md).
+  Phase 11 preuzima povijesni prikaz, Phase 12 dodjelu zadaće. Prekid aktivnog sata
+  i samostalna procjena učitelja ostaju za buduće contracte.
+- **RIJEŠEN TEHNIČKI GATE — Phase 10.5:** SA je 2026-12-13 prihvatio dokumentaciju
+  i odobrio TECH-10.5-01–03. Prijavljeni SQL dokazi pokrivaju standalone i
+  caller-owned transakcije, zajednički Evidence i Mastery/Readiness commit ili
+  rollback, invalidaciju, testni replay i konkurentnost. SA je prihvatio
+  [dokaze](summaries/PHASE_10.5_EVIDENCE_TRANSACTION_GATE_SUMMARY.md) i odobrio punu implementaciju.
 - Povijest sati: immutable historical Task/Material version references i void/audit semantics
 - Domaće zadaće: Assignment/Submission, participant access, versioning i Evidence contract
 - Poruke: participants, permissions, private broadcast replies, attachments, retention i delivery

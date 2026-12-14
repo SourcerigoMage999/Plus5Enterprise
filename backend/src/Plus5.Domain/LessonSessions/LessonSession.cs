@@ -71,6 +71,30 @@ public sealed class LessonSession
     {
         if (Status != LessonSessionStatus.InProgress)
             throw new InvalidOperationException("Only an in-progress Lesson Session accepts mutations.");
+        AdvanceRevision(expectedRevision, committedAtUtc);
+    }
+
+    public void Complete(long expectedRevision, DateTimeOffset completedAtUtc)
+    {
+        CommitMutation(expectedRevision, completedAtUtc);
+        CompletedAtUtc = completedAtUtc;
+        Status = LessonSessionStatus.Completed;
+    }
+
+    public void VoidCompleted(long expectedRevision, DateTimeOffset voidedAtUtc, string reason)
+    {
+        if (Status != LessonSessionStatus.Completed)
+            throw new InvalidOperationException("Only a completed Lesson Session can be voided.");
+        var normalized = RequiredText(reason, VoidReasonMaxLength, nameof(reason));
+        if (normalized.Length < 10) throw new ArgumentException("A longer void reason is required.", nameof(reason));
+        AdvanceRevision(expectedRevision, voidedAtUtc);
+        VoidReason = normalized;
+        VoidedAtUtc = voidedAtUtc;
+        Status = LessonSessionStatus.Voided;
+    }
+
+    private void AdvanceRevision(long expectedRevision, DateTimeOffset committedAtUtc)
+    {
         if (expectedRevision != Revision)
             throw new InvalidOperationException("Lesson Session revision is stale.");
         Utc(committedAtUtc, nameof(committedAtUtc));
