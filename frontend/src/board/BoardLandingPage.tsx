@@ -25,6 +25,7 @@ export function BoardLandingPage() {
       <p>PLUS 5 Ploča</p>
       <h1 id="board-landing-title">Aktivni satovi</h1>
       <span>Odaberite sat koji želite nastaviti. Otvaranje ne mijenja runtime stanje.</span>
+      <div className="ds-page-actions--below-global-profile"><Link to="/history">Povijest sati</Link></div>
     </header>
     {loading && <div className="board-state">Učitavanje aktivnih sati…</div>}
     {error && <div className="board-state board-state--error" role="alert">Aktivne satove trenutačno nije moguće učitati.</div>}

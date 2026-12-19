@@ -1,5 +1,20 @@
 # DECISION_LOG
 
+### ADR-0038 — Read-only session history and historical provenance
+- **Datum:** 2026-12-14
+- **Status:** Accepted — SA-11-01–05 odobreni. SA je 2026-12-14 zaključao 11.1 i odobrio implementaciju 11.2.
+- **Kontekst:** 7.1 i 7.2 trebaju prikaz stvarnih LessonSessiona iz Phase 10, uključujući
+  poništene zapise, sa stabilnom navigacijom unutar učiteljskog konteksta.
+- **Odluka:** Owner-scoped read modeli nad postojećim zapisima i exact-version referencama,
+  uz participant snapshot, server-side Deferred redakciju i zasebno označen void audit.
+  Usporedba plana i izvedbe te operativna točnost slijede Phase 10.3–10.5. Povijesna
+  Mastery rekonstrukcija, upisi i budući lifecyclei zadržavaju zasebne contracte.
+- **TECH-11-01:** Zakazani interval koristi spremljeni `ScheduledTimeZoneId` gdje je primjenjiv.
+  Datumske granice, globalna povijest i nezakazani sati koriste odobrenu Teacher zonu uz eksplicitnu
+  v1 zonu `Europe/Zagreb` do formalne postavke. UTC je autoritativan. Testirati DST granice.
+- [Canonical contract](SESSION_HISTORY.md) i
+  [prihvaćene SA odluke](OPEN_QUESTIONS.md#phase-11--povijest-sati-sa-documentation-gate).
+
 ### ADR-0037 — Atomic lesson closure, explicit Evidence and audited void
 - **Datum:** 2026-12-13
 - **Status:** Accepted — SA dokumentacijski review i tehnički gate prihvaćeni. Puna implementacija odobrena.

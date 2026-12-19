@@ -21,6 +21,9 @@ public static class LessonSessionEndpoints
         var group = endpoints.MapVersionOneApi().MapGroup("/lesson-sessions")
             .RequireAuthorization(IdentityServiceExtensions.TeacherPolicy);
         group.MapGet("/active", ActiveAsync);
+        group.MapGet("/history", LessonHistoryEndpoint.ReadAsync);
+        group.MapGet("/history/options", LessonHistoryEndpoint.OptionsAsync);
+        group.MapGet("/{lessonSessionId:guid}/history", LessonHistoryEndpoint.DetailAsync);
         group.MapGet("/{lessonSessionId:guid}", GetAsync);
         group.MapGet("/{lessonSessionId:guid}/live-summary", LiveLessonSummaryEndpoint.ReadAsync);
         group.MapGet("/{lessonSessionId:guid}/closure-preview", LessonClosureEndpoint.PreviewAsync);

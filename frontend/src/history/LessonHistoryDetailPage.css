@@ -1,0 +1,40 @@
+.history-detail .history-heading { align-items: flex-start; }
+.history-detail .history-heading h1 { margin-bottom: .3rem; }
+.history-detail .history-heading small { display: block; margin-top: .35rem; }
+.history-detail .history-panel { overflow-wrap: anywhere; }
+.history-detail-grid { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(17rem, 1fr); align-items: start; gap: .9rem; }
+.history-detail-main { min-width: 0; display: grid; gap: .8rem; }
+.history-detail-overview, .history-detail-timeline dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .65rem; }
+.history-detail-overview dt, .history-detail-timeline dt { font-size: .79rem; }
+.history-detail-overview dd, .history-detail-timeline dd { font-weight: 720; }
+.history-detail .history-detail-timeline { margin: .65rem 0 0; padding: 0; list-style: none; }
+.history-detail-timeline li { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.4fr); gap: .5rem; padding: .65rem 0; }
+.history-detail-timeline li + li, .history-detail-roster li + li, .history-manifest li + li { border-top: 1px solid var(--history-border); }
+.history-detail-timeline small, .history-detail-roster small { display: block; }
+.history-detail-timeline li > :where(button, p) { grid-column: 1 / -1; justify-self: start; }
+.history-detail :where(.history-detail-result, .history-detail-roster li, .history-detail-footer) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem;
+}
+.history-detail .history-detail-result, .history-detail .history-manifest li { padding-block: .5rem; }
+.history-detail .history-notes p, .history-detail .history-manifest p { white-space: pre-wrap; }
+.history-detail :where(h3, .history-detail-pager) { margin-top: .75rem; }
+.history-knowledge-availability { display: grid; gap: .35rem; padding-top: .45rem; }
+.history-knowledge-availability > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; }
+.history-void { border-color: #efc8bc; background: #fff6f3; }
+.history-detail-attempts > article, .history-evidence-events { margin-top: .65rem; }
+.history-detail-attempts .diagnostic-task { min-width: 0; }
+.history-detail-attempts .diagnostic-attempt dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.history-detail .history-evidence-events ol { padding-left: 1.15rem; }
+.history-evidence-events li + li { margin-top: .55rem; }
+.history-detail .history-detail-roster li { margin: 0; padding: .6rem 0; }
+.history-detail-footer { border-top: 1px solid var(--history-border); padding-top: .75rem; }
+
+@media (max-width: 59rem) {
+  .history-detail-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 36rem) {
+  .history-detail-timeline li { grid-template-columns: minmax(0, 1fr); }
+  .history-detail .history-actions { display: flex; }
+  .history-detail .diagnostic-segment-header { display: grid; gap: .4rem; }
+}

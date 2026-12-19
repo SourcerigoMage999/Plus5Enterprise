@@ -1126,30 +1126,48 @@ i [visual acceptance](visual-acceptance/phase-10.5/README.md).
 
 ---
 
-# PHASE 11 — Session History — DOCUMENTATION GATE OPEN
+# PHASE 11 — Session History — FUNCTIONALLY COMPLETE
 
 ## 11.0 Detailed specification 7.1–7.2 — DOCUMENTED
 Izvori: [7.1 Povijest sati](source_specs/7.1_Povijest_sati.md) i
 [7.2 Detalj održanog sata](source_specs/7.2_Detalj_odrzanog_sata.md).
 
-## 11.1 Completed Lesson Session history list — TODO
-## 11.2 Completed lesson historical detail — TODO
+## 11.1 Completed Lesson Session history list — FINAL LOCKED
 
-**Dokumentacijski gate otvoren 2026-12-14.** Zaseban SA contract treba definirati
-učiteljski read-only pristup dovršenim i poništenim satima, popis, filtriranje,
-detalj i navigaciju. Povijesni prikaz čuva točan Ready plan i izvedbu, stvarno
-korištene Task/Material verzije, izvorne i efektivne Attempts, Deferred vidljivost
-te Evidence lineage i audit poništavanja. Veze prema dosjeu, zadaći, izvještajima
-i financijama zadržavaju isti Session context. Zaključani Phase 10.1–10.5 contracti
-ostaju mjerodavni za prikaz povijesnih rezultata. Implementacija 11.1 i 11.2 čeka
-odobrenje zasebnog SA contracta.
+**7.1:** owner-scoped kronologija dovršenih i označenih poništenih sati, pretraga,
+filtri, paginacija i ulaz u detalj iz globalnog, učeničkog ili grupnog konteksta.
+
+**Acceptance 11.1: FINAL LOCKED — SA odobreno 2026-12-14.** Prošli su Release, ciljani backend i stvarni SQL,
+architecture, frontend i 1536×1024 / 390×844 visual acceptance. [Rezime](summaries/PHASE_11.1_LESSON_HISTORY_LIST_SUMMARY.md)
+i [vizualni dokazi](visual-acceptance/phase-11.1/README.md).
+
+## 11.2 Completed lesson historical detail — FINAL LOCKED
+
+**7.2:** read-only exact Ready plan i izvedba, verzije materijala i zadataka,
+Attempts i ispravci uz Deferred zaštitu, Evidence lineage i audit poništavanja.
+
+**Acceptance 11.2: FINAL LOCKED — SA odobreno 2026-12-19.** SA je prihvatio dokumentaciju,
+prijavljene rezultate za Release build, ciljani API, stvarni SQL, architecture i frontend te
+1536×1024 / 390×844 visual acceptance. [Rezime](summaries/PHASE_11.2_LESSON_HISTORY_DETAIL_SUMMARY.md) ·
+[Vizualni dokazi](visual-acceptance/phase-11.2/README.md).
+
+**SA dokumentacijski gate prošao 2026-12-14.** [Canonical contract](SESSION_HISTORY.md) i
+[ADR-0038](DECISION_LOG.md#adr-0038--read-only-session-history-and-historical-provenance)
+bilježe odluke SA-11-01–05 i tehničko pravilo TECH-11-01 za vremenske zone i DST.
+11.2 koristi exact Evidence/KC povijest. Povijesni Mastery prije/nakon čeka zaseban contract.
 
 ---
 
 # PHASE 12 — Homework
 
 ## 12.0 Detailed specification 8.1–8.3 — DOCUMENTED
-## 12.1 Homework overview and operational queues — TODO
+## 12.1 Homework overview and operational queues — DOCUMENTATION GATE OPEN
+
+**Opseg gatea:** razgraničiti tekstualni prijedlog domaće zadaće iz Phase 10.5 i budući
+`HomeworkAssignment`. Prije odobrenja implementacije definirati identitet dodjele, veze s
+učenikom ili grupom i održanim satom, lifecycle, rokove, promjene, autorizaciju te granice
+povezanosti s Evidenceom i Masteryjem.
+
 ## 12.2 Create/duplicate Homework Assignment — TODO
 ## 12.3 Homework detail, Submission review and lifecycle — TODO
 

@@ -30,6 +30,7 @@ function renderWorkspace(path: string) {
   return render(<MemoryRouter initialEntries={[`${board}/${path}`]}><Routes>
     <Route path="/board/sessions/:lessonSessionId/closure" element={<LessonClosurePage />} />
     <Route path="/board/sessions/:lessonSessionId/closure-record" element={<LessonClosureRecordPage />} />
+    <Route path="/history/:lessonSessionId" element={<h1>Detalj održanog sata</h1>} />
   </Routes></MemoryRouter>)
 }
 
@@ -57,7 +58,7 @@ describe('Lesson closure', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Spremi i završi' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Ponovite zahtjev')
     fireEvent.click(screen.getByRole('button', { name: 'Spremi i završi' }))
-    await screen.findByRole('heading', { name: 'Završen sat' })
+    await screen.findByRole('heading', { name: 'Detalj održanog sata' })
     const requests = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/complete'))
     expect(requests).toHaveLength(2)
     expect(requests[0]?.[1]?.body).toBe(requests[1]?.[1]?.body)

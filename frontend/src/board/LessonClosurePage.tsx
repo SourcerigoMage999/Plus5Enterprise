@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/apiClient.ts'
+import { historyReturnState, lessonHistoryDetailPath } from '../history/historyNavigation.ts'
 import { readClosure, writeClosure, type ClosureCandidate, type LessonClosurePreview, type LessonClosureRecord } from './lessonClosureApi.ts'
 import './LiveLessonSummaryPage.css'
 import './LessonClosurePage.css'
@@ -132,7 +133,7 @@ function ClosureForm({ id, source, preview }: {
       .sort((left, right) => left.attemptId.localeCompare(right.attemptId))
     if (await write.save('complete', { expectedRevision: preview.revision, confirmed, goalOutcome: goal,
       evidenceChoices, excludeUnselected, ...Object.fromEntries(notes.map(({ field }) => [field, form.get(field)])) })) {
-      void navigate(`${board}/closure-record`)
+      void navigate(lessonHistoryDetailPath(id))
     }
   }
 
@@ -232,6 +233,7 @@ export function LessonClosureRecordPage() {
 function RecordWorkspace({ id }: { id: string }) {
   const source = useClosureRead<LessonClosureRecord>(id, 'closure-record')
   const record = source.data
+  const history = historyReturnState(useLocation().state)
   const [confirm, setConfirm] = useState(false)
   const [invalidate, setInvalidate] = useState(false)
   const write = useClosureWrite(id)
@@ -252,6 +254,7 @@ function RecordWorkspace({ id }: { id: string }) {
     <nav aria-label="Putanja"><Link to={board}>PLUS 5 Ploča</Link><span aria-hidden="true">›</span><span>Zapis završetka</span></nav>
     <header className="live-summary-header"><h1 id="lesson-closure-title">Zapis završetka sata</h1>
       <div className="live-summary-actions ds-page-actions--below-global-profile">
+        {record && <Link to={history?.historyReturn ?? '/history'} state={history?.listState}>Povijest sati</Link>}
         <Link to={`${board}/live-summary`}>Sažetak sata</Link><button type="button" disabled={locked} onClick={source.reload}>Osvježi zapis</button>
       </div></header>
     {source.loading && <p role="status">Učitavanje zapisa…</p>}

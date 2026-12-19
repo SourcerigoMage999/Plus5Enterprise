@@ -35,7 +35,7 @@ public sealed partial class EfLiveLessonSummaryQuery(Plus5DbContext db, TimeProv
         }
     }
 
-    private async Task<LiveLessonSummary?> ReadSnapshotAsync(IQueryable<LessonSession> owned, Guid teacherId,
+    internal async Task<LiveLessonSummary?> ReadSnapshotAsync(IQueryable<LessonSession> owned, Guid teacherId,
         Guid sessionId, LiveLessonSummaryScope scope, CancellationToken token)
     {
         var baseline = await (
@@ -95,14 +95,16 @@ public sealed partial class EfLiveLessonSummaryQuery(Plus5DbContext db, TimeProv
                 && participants.Any(person => person.Id == item.LessonSessionParticipantId));
         var submissions = await attempts.GroupBy(item => item.LessonSessionParticipantId)
             .Select(group => new { group.Key, Count = group.LongCount() }).ToDictionaryAsync(item => item.Key, item => item.Count, token);
-        var accuracyRows = await ReadAccuracyAsync(sessionId, attempts, token);
+        var corrections = db.StudentAttemptCorrections.AsNoTracking().Where(item => item.LessonSessionId == sessionId);
+        var accuracyRows = (await LessonOperationalAccuracy.Count(db, attempts, corrections).ToListAsync(token))
+            .ToLookup(item => item.ParticipantId);
         var rosterRows = await participants.OrderBy(item => item.CapturedAtUtc).ThenBy(item => item.Id)
             .Skip(Offset(scope.ParticipantPage)).Take(PageSize + 1).ToListAsync(token);
         var roster = Page(rosterRows.Select(item =>
         {
             var count = submissions.GetValueOrDefault(item.Id);
             return new LiveSummaryParticipant(item.Id, item.Name, count == 0 ? "NoSubmission" : "Submitted",
-                count, Accuracy(accuracyRows[item.Id]));
+                count, LessonOperationalAccuracy.Summarize(accuracyRows[item.Id]));
         }).ToList());
 
         var history = selected is null ? null : await ReadHistoryAsync(selected, transitions, attempts, scope.HistoryPage, token);
@@ -110,46 +112,7 @@ public sealed partial class EfLiveLessonSummaryQuery(Plus5DbContext db, TimeProv
             baseline.VersionNumber, baseline.Goal, session.GroupId.HasValue, scope,
             BuildTime(session.StartedAtUtc, end, baseline.TargetDurationMinutes, planActivities, timeline, timing),
             Progress(timeline), new(participantCount, submissions.Count, participantCount - submissions.Count, submissions.Values.Sum()),
-            Accuracy(accuracyRows.SelectMany(group => group)), activityPage, roster, history);
-    }
-
-    private async Task<ILookup<Guid, AccuracyRow>> ReadAccuracyAsync(Guid sessionId, IQueryable<StudentAttempt> attempts,
-        CancellationToken token)
-    {
-        var lastAttempts = attempts.Where(item => !attempts.Any(later =>
-            later.LessonSessionParticipantId == item.LessonSessionParticipantId
-            && later.LessonSessionActivityId == item.LessonSessionActivityId && later.MaterialUsageId == item.MaterialUsageId
-            && later.AssessableTaskVersionId == item.AssessableTaskVersionId && later.AttemptNumber > item.AttemptNumber));
-        var corrections = db.StudentAttemptCorrections.AsNoTracking().Where(item => item.LessonSessionId == sessionId);
-        var latestCorrections = corrections.Where(item => !corrections.Any(later => later.StudentAttemptId == item.StudentAttemptId
-            && (later.CorrectedAtUtc > item.CorrectedAtUtc
-                || (later.CorrectedAtUtc == item.CorrectedAtUtc && later.Id.CompareTo(item.Id) > 0))));
-        var rows = await (
-            from attempt in lastAttempts
-            join activity in db.LessonSessionActivities.AsNoTracking() on attempt.LessonSessionActivityId equals activity.Id
-            join correction in latestCorrections on attempt.Id equals correction.StudentAttemptId into applied
-            from correction in applied.DefaultIfEmpty()
-            let hidden = activity.FeedbackMode == LessonSessionFeedbackMode.Deferred && activity.FeedbackReleasedAtUtc == null
-            group !hidden && (correction == null ? attempt.IsCorrect : correction.IsCorrect)
-                by new { attempt.LessonSessionParticipantId, Hidden = hidden } into observations
-            select new AccuracyRow(observations.Key.LessonSessionParticipantId, observations.Key.Hidden,
-                observations.LongCount(), observations.LongCount(correct => correct)))
-            .ToListAsync(token);
-        return rows.ToLookup(item => item.ParticipantId);
-    }
-
-    private static LiveSummaryAccuracy Accuracy(IEnumerable<AccuracyRow> scope)
-    {
-        long evaluated = 0;
-        long correct = 0;
-        foreach (var row in scope)
-        {
-            if (row.Hidden) return new("HiddenPendingFeedback");
-            evaluated += row.Observations;
-            correct += row.Correct;
-        }
-
-        return evaluated == 0 ? new("NotAvailable") : new("Available", evaluated, correct, Percent(correct, evaluated));
+            LessonOperationalAccuracy.Summarize(accuracyRows.SelectMany(group => group)), activityPage, roster, history);
     }
 
     private static LiveSummaryProgress Progress(IReadOnlyCollection<ActivityRow> timeline)
@@ -177,5 +140,4 @@ public sealed partial class EfLiveLessonSummaryQuery(Plus5DbContext db, TimeProv
         LessonSessionActivityStatus Status, string? Reason, int SortOrder, int DurationMinutes,
         DateTimeOffset? StartedAt, DateTimeOffset? PausedAt, DateTimeOffset? CompletedAt);
     private sealed record PlanActivity(Guid Id, int SortOrder, int DurationMinutes);
-    private sealed record AccuracyRow(Guid ParticipantId, bool Hidden, long Observations, long Correct);
 }

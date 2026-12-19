@@ -95,7 +95,7 @@ function DiagnosticWorkspace({ sessionId, participantId, selectedActivity }: {
       <div className="diagnostic-layout">
         <section aria-label="Pregled odgovora">
           {page.activities.length === 0 && <p>U ovom satu nema aktivnosti.</p>}
-          {page.activities.map(activity => <Activity key={activity.id} page={page} activity={activity} />)}
+          {page.activities.map(activity => <LessonDiagnosticActivity key={activity.id} page={page} activity={activity} />)}
           {(cursors.length > 1 || current.data?.nextCursor) && <nav className="diagnostic-pagination" aria-label="Stranice pokušaja">
             <button type="button" disabled={cursors.length === 1} onClick={() => setCursors(items => items.slice(0, -1))}>Prethodna stranica</button>
             <span>Stranica {cursors.length}</span>
@@ -127,7 +127,7 @@ function DiagnosticWorkspace({ sessionId, participantId, selectedActivity }: {
   </section>
 }
 
-function Activity({ page, activity }: { page: DiagnosticPage; activity: DiagnosticActivity }) {
+export function LessonDiagnosticActivity({ page, activity }: { page: DiagnosticPage; activity: DiagnosticActivity }) {
   return <article className="diagnostic-card diagnostic-activity">
     <h2>{activity.name}</h2>
     {!activity.feedbackVisible && <p className="diagnostic-notice">{feedbackPending}</p>}

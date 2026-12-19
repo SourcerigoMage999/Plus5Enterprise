@@ -156,7 +156,7 @@ Ovo nisu pitanja koja AI smije sam riješiti pretpostavkom. Svako pitanje koje u
   caller-owned transakcije, zajednički Evidence i Mastery/Readiness commit ili
   rollback, invalidaciju, testni replay i konkurentnost. SA je prihvatio
   [dokaze](summaries/PHASE_10.5_EVIDENCE_TRANSACTION_GATE_SUMMARY.md) i odobrio punu implementaciju.
-- Povijest sati: immutable historical Task/Material version references i void/audit semantics
+- Povijest sati: [Phase 11 dokumentacijski gate](#phase-11--povijest-sati-sa-documentation-gate).
 - Domaće zadaće: Assignment/Submission, participant access, versioning i Evidence contract
 - Poruke: participants, permissions, private broadcast replies, attachments, retention i delivery
 - Izvještaji: metric definitions, insufficient-data behavior, privacy, export i Report Snapshot
@@ -166,6 +166,20 @@ Ovo nisu pitanja koja AI smije sam riješiti pretpostavkom. Svako pitanje koje u
 - Profil/Auth: zaključani Phase 1.6 contract ima prednost; novi account tipovi i MFA zahtijevaju novu odluku
 
 Detaljni screen/lifecycle source sada postoji za 4.1, 4.4–4.5, 5.1–5.6, 6.1–6.5, 7.1–7.2, 8.1–8.3, 9.1–9.2, 10.1–10.9, 11.x, 12.x, 13.1 i 14.x. Screen dokumentacija zato više nije blocker; gore navedeni business/technical contracti jesu.
+
+## Phase 11 — Povijest sati SA documentation gate
+
+**Status: RIJEŠENO 2026-12-14 — SA-11-01–05 odobreni.**
+[Canonical contract](SESSION_HISTORY.md) i [ADR-0038](DECISION_LOG.md#adr-0038--read-only-session-history-and-historical-provenance)
+bilježe odobreni v1. Nakon FINAL LOCK-a 11.1, SA je 2026-12-14 odobrio implementaciju 11.2.
+
+| ID | Područje | Odobrena odluka |
+| --- | --- | --- |
+| SA-11-01 | Vidljivost poništenih sati i njihovi rezultati | `Completed` i označeni `Voided` redovi u istom popisu uz filter statusa. Izvorni datum i audit ostaju dostupni. `Voided` se izostavlja iz operativnih metrika, uz eventualni izvorni rezultat samo u audit detalju pod Deferred zaštitom. |
+| SA-11-02 | Početni opseg pretrage, filtara i desnih panela u 7.1 | Pretraga i filtri koriste stvarne povijesne reference i spremljene zastavice prisutnosti, kronološki poredak i keyset. Brzi pregled koristi valjane sate u istom kontekstu. Prosječna točnost kroz sate, najčešće teme i izvedeni uvidi čekaju zasebnu definiciju. |
+| SA-11-03 | Prije/nakon stanje znanja iz 7.2 DOCX-a | V1 prikazuje exact KC/Evidence lineage, odluku pri završetku i trenutačnu valjanost. Povijesni Mastery prije/nakon označen je kao nedostupan do point-in-time contracta. |
+| SA-11-04 | Ulazi u povijest, susjedi i handoff | Ulazi iz Ploče, 2.2 i potvrđenog 6.5 zadržavaju autorizirani kontekst. Susjedi koriste iste filtre i poredak. 5.1 je navigacija bez automatskog prijenosa privatnog konteksta. |
+| SA-11-05 | Povijesne oznake, razdoblje i učenički opseg | Exact Ready naslov je označeni fallback. Povijesni identitet veže se na postojeće reference, a nepoznata metadata ostaje nedostupna. Učenički filter grupnog sata koristi izvornog sudionika i njegovu dopuštenu točnost. TECH-11-01 zaključava zonu i DST provjeru. |
 
 ## Operativne odluke prije produkcijskog releasea
 

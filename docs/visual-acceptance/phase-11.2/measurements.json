@@ -1,0 +1,44 @@
+{
+  "phase": "11.2",
+  "realLogin": true,
+  "realApi": true,
+  "realSql": true,
+  "apiInterception": false,
+  "domMutation": false,
+  "businessWrites": 0,
+  "errors": [],
+  "screens": [
+    {
+      "size": "desktop",
+      "mode": "group",
+      "viewportWidth": 1536,
+      "viewportHeight": 1024,
+      "clientWidth": 1536,
+      "scrollWidth": 1536,
+      "captureScrollY": 0,
+      "profilePresent": true,
+      "actionsProfileOverlap": false,
+      "status": 200,
+      "lessonStatus": "Completed"
+    },
+    {
+      "size": "mobile",
+      "mode": "individual",
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "captureScrollY": 0,
+      "profilePresent": true,
+      "actionsProfileOverlap": false,
+      "status": 200,
+      "lessonStatus": "Voided"
+    }
+  ],
+  "canonical": {
+    "group": "9a7eb50d7cd75b4195f18a6bedbbf3b2d16114f8b326ad5e44a70c9a80903a37",
+    "individual": "7709a9a63eb1ca1fda1e66213ad15aea91bd919b2e83e4ff087d82684b9b8c04"
+  },
+  "activityHistoryNavigation": true,
+  "evidenceNavigation": true
+}

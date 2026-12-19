@@ -101,7 +101,7 @@ export function LiveLessonSummaryPage() {
             <Pager label="Stranice aktivnosti" page={summary.scope.activityPage} next={summary.activities.hasNext}
               change={page => update({ activityPage: page })} />
           </section>
-          {summary.history && <History history={summary.history} page={summary.scope.historyPage}
+          {summary.history && <LessonActivityHistoryPanel history={summary.history} page={summary.scope.historyPage}
             change={page => update({ historyPage: page })} />}
         </div>
         <section className="live-summary-panel" aria-label="Rezultati dosadašnjeg rada">
@@ -110,7 +110,7 @@ export function LiveLessonSummaryPage() {
           {summary.scope.participantId && <button type="button"
             onClick={() => update({ participantId: null, participantPage: 1 })}>Svi sudionici</button>}
           <dl className="live-summary-result">
-            <div><dt>Operativna točnost</dt><dd><Accuracy accuracy={summary.accuracy} /></dd></div>
+            <div><dt>Operativna točnost</dt><dd><LessonAccuracy accuracy={summary.accuracy} /></dd></div>
             <div><dt>Predani pokušaji</dt><dd>{summary.coverage.submittedAttemptCount}</dd></div>
             <div><dt>Sudionici s predajom</dt><dd>{summary.coverage.participantsWithSubmissionCount} / {summary.coverage.participantCount}</dd></div>
             <div><dt>Bez predaje</dt><dd>{summary.coverage.participantsWithoutSubmissionCount}</dd></div>
@@ -174,17 +174,19 @@ function Participant({ participant, board, activity, select }: {
   const query = activity ? `?${new URLSearchParams({ activity })}` : ''
   return <li><div><Link to={`${board}/participants/${participant.id}/diagnostic${query}`}>{participant.name}</Link>
     <small>{participant.submissionStatus === 'NoSubmission' ? 'Bez predaje' : `Predani pokušaji · ${participant.submittedAttemptCount}`}</small></div>
-    <Accuracy accuracy={participant.accuracy} />
+    <LessonAccuracy accuracy={participant.accuracy} />
     {select && <button type="button" onClick={select}>Prikaži samo {participant.name}</button>}</li>
 }
 
-function Accuracy({ accuracy }: { accuracy: LiveSummaryAccuracy }) {
+export function LessonAccuracy({ accuracy }: { accuracy: LiveSummaryAccuracy }) {
   if (accuracy.status === 'HiddenPendingFeedback') return <span>Povratna informacija čeka objavu</span>
   if (accuracy.status === 'NotAvailable' || typeof accuracy.percent !== 'number') return <span>Nedovoljno podataka</span>
   return <span>{percent(accuracy.percent)} <small>({accuracy.correctCount} / {accuracy.evaluatedCount})</small></span>
 }
 
-function History({ history, page, change }: { history: LiveSummaryHistory; page: number; change: (page: number) => void }) {
+export function LessonActivityHistoryPanel({ history, page, change }: {
+  history: LiveSummaryHistory; page: number; change: (page: number) => void
+}) {
   const { plannedMaterials, materialUsages, transitions, taskVersions } = history
   return <section className="live-summary-panel live-summary-history">
     <h2>Povijest aktivnosti</h2>

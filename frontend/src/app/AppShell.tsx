@@ -37,7 +37,7 @@ export function AppShell() {
                 <li key={item.id}>
                   <NavLink
                     className={({ isActive }) =>
-                      `primary-navigation__link${isActive ? ' primary-navigation__link--active' : ''}`
+                      `primary-navigation__link${isActive || (item.id === 'board' && currentPage?.id === 'board') ? ' primary-navigation__link--active' : ''}`
                     }
                     end={item.path === '/'}
                     to={item.path}

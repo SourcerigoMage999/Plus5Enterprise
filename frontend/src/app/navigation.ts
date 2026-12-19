@@ -20,8 +20,9 @@ export const navigationItems = [
 
 export function findNavigationItem(pathname: string): NavigationItem | undefined {
   const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  const navigationPath = normalizedPath === '/history' || normalizedPath.startsWith('/history/') ? '/board' : normalizedPath
   return navigationItems.find((item) =>
-    item.path === normalizedPath
-      || (item.path !== '/' && normalizedPath.startsWith(`${item.path}/`)),
+    item.path === navigationPath
+      || (item.path !== '/' && navigationPath.startsWith(`${item.path}/`)),
   )
 }
