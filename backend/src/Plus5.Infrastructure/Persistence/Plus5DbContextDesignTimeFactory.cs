@@ -26,6 +26,7 @@ public sealed class Plus5DbContextDesignTimeFactory
             allowUntrustedServerCertificate);
 
         var options = new DbContextOptionsBuilder<Plus5DbContext>()
+            .ReplaceService<Microsoft.EntityFrameworkCore.Migrations.IMigrationsSqlGenerator, Plus5ScriptGenerator>()
             .UseSqlServer(
                 connectionString,
                 sqlServerOptions =>

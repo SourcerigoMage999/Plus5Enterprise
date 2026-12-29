@@ -1161,14 +1161,21 @@ bilježe odluke SA-11-01–05 i tehničko pravilo TECH-11-01 za vremenske zone i
 # PHASE 12 — Homework
 
 ## 12.0 Detailed specification 8.1–8.3 — DOCUMENTED
-## 12.1 Homework overview and operational queues — DOCUMENTATION GATE OPEN
+## 12.1 Homework overview and operational queues — FINAL LOCKED
 
-**Opseg gatea:** razgraničiti tekstualni prijedlog domaće zadaće iz Phase 10.5 i budući
-`HomeworkAssignment`. Prije odobrenja implementacije definirati identitet dodjele, veze s
-učenikom ili grupom i održanim satom, lifecycle, rokove, promjene, autorizaciju te granice
-povezanosti s Evidenceom i Masteryjem.
+**8.1:** operativni pregled domaćih zadaća učitelja, pretraga i filtri, napredak po dodjeli,
+redovi za pregled i kašnjenje te Brzi pregled i rokovi.
 
-## 12.2 Create/duplicate Homework Assignment — TODO
+**Dokumentacijski gate:** [Contract](HOMEWORK_OVERVIEW.md), [Accepted ADR-0039](DECISION_LOG.md#adr-0039--homework-overview-and-operational-queues) i [SA-12-01–07](OPEN_QUESTIONS.md#phase-121--pregled-domacih-zadaca) odobravaju minimalnu SQL migraciju i Teacher read-only pregled. SA CONTRACT APPROVED / CANONICAL INTEGRATION PENDING → DOCUMENTATION GATE PASSED. Prijedlog iz završetka sata ostaje tekst.
+
+**Acceptance 12.1: FINAL LOCKED — SA odobreno 2026-12-29.** [Sažetak](summaries/PHASE_12.1_HOMEWORK_OVERVIEW_SUMMARY.md) i [vizualna provjera](visual-acceptance/phase-12.1/README.md). [MIG-12.1-01](visual-acceptance/phase-12.1/MIG-12.1-01.md) — stvarna idempotentna EF CLI skripta prošla je dvaput na istoj bazi od prazne sheme do 33 migracije i 47 aktivnih triggera. Usporedba s MigrateAsync 47/47 nakon normalizacije formatiranja. SA je prihvatio SQL integraciju. Potvrđena je provjera punog SQL teksta za 37 definicija triggera i jedan backfill. [Integrirani diff](visual-acceptance/phase-12.1/MIG-12.1-01.patch) prihvaćen. **MIG-12.1-01 — CLOSED / SA ACCEPTED.**
+
+## 12.2 Homework Assignment Creation & Editing (8.2) — DOCUMENTATION GATE OPEN
+
+**SA odobrenje 2026-12-29** obuhvaća pripremu dokumentacije za [ekran 8.2](source_specs/8.2_Nova_domaca_zadaca.md).
+Prije implementacije SA treba zaključiti [otvorena pitanja](OPEN_QUESTIONS.md#phase-122--homework-assignment-creation--editing).
+Dosadašnja pravila [12.1](HOMEWORK_OVERVIEW.md) ostaju zaključana. Implementacija 12.2 čeka zasebno SA odobrenje.
+
 ## 12.3 Homework detail, Submission review and lifecycle — TODO
 
 **Gate:** formalizirati `HomeworkAssignment`/`HomeworkSubmission`, participant access, Task versioning, reminder confirmation i Evidence emission/assistance pravila. Closing ili cancelling ne briše povijesne Submissione, Attemptse ili Evidence.

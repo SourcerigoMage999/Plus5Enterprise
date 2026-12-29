@@ -58,6 +58,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ILessonSessionService, EfLessonSessionService>();
         services.AddScoped<IStudentDiagnosticQuery, EfStudentDiagnosticQuery>();
         services.AddScoped<ILiveLessonSummaryQuery, EfLiveLessonSummaryQuery>();
+        services.AddScoped<Plus5.Application.Homework.IHomeworkOverviewQuery, Plus5.Infrastructure.Homework.EfHomeworkOverviewQuery>();
         services.AddScoped<ILessonHistoryQuery, EfLessonHistoryQuery>();
         services.AddScoped<ILessonHistoryDetailQuery, EfLessonHistoryQuery>();
         services.AddScoped<ILessonClosureService, EfLessonClosureService>();

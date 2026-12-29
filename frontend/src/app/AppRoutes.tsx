@@ -37,10 +37,11 @@ import { TeacherBoardPage } from '../board/TeacherBoardPage.tsx'
 import { StudentDiagnosticPage } from '../board/StudentDiagnosticPage.tsx'
 import { LiveLessonSummaryPage } from '../board/LiveLessonSummaryPage.tsx'
 import { LessonClosurePage, LessonClosureRecordPage } from '../board/LessonClosurePage.tsx'
+import { HomeworkPage } from '../homework/HomeworkPage.tsx'
 import { LessonHistoryPage } from '../history/LessonHistoryPage.tsx'
 import { LessonHistoryDetailPage } from '../history/LessonHistoryDetailPage.tsx'
 
-const moduleItems = navigationItems.slice(1).filter((item) => item.id !== 'students' && item.id !== 'schedule' && item.id !== 'materials' && item.id !== 'lesson-plans' && item.id !== 'board')
+const moduleItems = navigationItems.slice(1).filter((item) => item.id !== 'students' && item.id !== 'schedule' && item.id !== 'materials' && item.id !== 'lesson-plans' && item.id !== 'board' && item.id !== 'homework')
 
 export function AppRoutes() {
   return (
@@ -83,6 +84,7 @@ export function AppRoutes() {
           <Route path="lesson-plans/:lessonPlanId/activity-selection" element={<LessonActivitySelectionPage />} />
           <Route path="lesson-plans/:lessonPlanId/confirmation" element={<LessonPlanConfirmationPage />} />
           <Route path="board" element={<BoardLandingPage />} />
+          <Route path="homework" element={<HomeworkPage />} />
           <Route path="history" element={<LessonHistoryPage />} />
           <Route path="history/:lessonSessionId" element={<LessonHistoryDetailPage />} />
           <Route path="board/sessions/:lessonSessionId" element={<TeacherBoardPage />} />

@@ -122,6 +122,7 @@ app.MapLessonStructure();
 app.MapLessonPlanEditor();
 app.MapLessonPlanConfirmation();
 app.MapLessonSessions();
+app.MapHomework();
 
 app.Run();
 

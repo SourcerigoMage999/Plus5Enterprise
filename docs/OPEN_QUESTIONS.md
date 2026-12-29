@@ -157,7 +157,7 @@ Ovo nisu pitanja koja AI smije sam riješiti pretpostavkom. Svako pitanje koje u
   rollback, invalidaciju, testni replay i konkurentnost. SA je prihvatio
   [dokaze](summaries/PHASE_10.5_EVIDENCE_TRANSACTION_GATE_SUMMARY.md) i odobrio punu implementaciju.
 - Povijest sati: [Phase 11 dokumentacijski gate](#phase-11--povijest-sati-sa-documentation-gate).
-- Domaće zadaće: Assignment/Submission, participant access, versioning i Evidence contract
+- Domaće zadaće: [Phase 12.1 dokumentacijski gate](#phase-121--pregled-domacih-zadaca).
 - Poruke: participants, permissions, private broadcast replies, attachments, retention i delivery
 - Izvještaji: metric definitions, insufficient-data behavior, privacy, export i Report Snapshot
 - Financije: internal ledger naspram invoice/payment/tax/fiscalization boundary
@@ -180,6 +180,41 @@ bilježe odobreni v1. Nakon FINAL LOCK-a 11.1, SA je 2026-12-14 odobrio implemen
 | SA-11-03 | Prije/nakon stanje znanja iz 7.2 DOCX-a | V1 prikazuje exact KC/Evidence lineage, odluku pri završetku i trenutačnu valjanost. Povijesni Mastery prije/nakon označen je kao nedostupan do point-in-time contracta. |
 | SA-11-04 | Ulazi u povijest, susjedi i handoff | Ulazi iz Ploče, 2.2 i potvrđenog 6.5 zadržavaju autorizirani kontekst. Susjedi koriste iste filtre i poredak. 5.1 je navigacija bez automatskog prijenosa privatnog konteksta. |
 | SA-11-05 | Povijesne oznake, razdoblje i učenički opseg | Exact Ready naslov je označeni fallback. Povijesni identitet veže se na postojeće reference, a nepoznata metadata ostaje nedostupna. Učenički filter grupnog sata koristi izvornog sudionika i njegovu dopuštenu točnost. TECH-11-01 zaključava zonu i DST provjeru. |
+
+## Phase 12.1 — Pregled domaćih zadaća
+
+**RESOLVED — SA-12-01–07** prema [contractu](HOMEWORK_OVERVIEW.md) i ADR-0039.
+
+| ID | Status | Odluka |
+| --- | --- | --- |
+| SA-12-01 | RESOLVED | Minimalna perzistencija dodjele, primatelja i predaje. Samo pregled. |
+| SA-12-02 | RESOLVED | Fiksni primatelji, podskup grupe, izolacija po učitelju i individualni filtar. |
+| SA-12-03 | RESOLVED | Eksplicitni izvor, povijesni sudionici, oznaka poništenja i točne verzije. |
+| SA-12-04 | RESOLVED | Četiri lifecycle stanja i šest preklapajućih redova prema contractu. |
+| SA-12-05 | RESOLVED | Opcionalni UTC rok, Europe/Zagreb, 168 sati i odvojeni brojači radova i dodjela. |
+| SA-12-06 | RESOLVED | Naslov, primatelj, grupa, rok, razdoblje, izvor, dva sortiranja i keyset. |
+| SA-12-07 | RESOLVED | Buduća učiteljska evidencija primitka. Bez automatskog Evidencea ili podsjetnika. |
+
+### Odgođeni write contracti
+
+- 12.2 — [dokumentacijski gate otvoren](#phase-122--homework-assignment-creation--editing).
+- 12.3 zahtijeva zaseban gate za evidentiranje primitka, verzije, doradu, potvrdu pregleda, lifecycle i zaštitu feedbacka. Digitalni pristup, Evidence i obavijesti zahtijevaju posebna odobrenja.
+
+## Phase 12.2 — Homework Assignment Creation & Editing
+
+**DOCUMENTATION GATE OPEN — 2026-12-29.** SA je odobrio dokumentacijsku pripremu.
+Polazišta su [8.2](source_specs/8.2_Nova_domaca_zadaca.md) i zaključane [SA-12-01–07](HOMEWORK_OVERVIEW.md).
+Sljedeće odluke čekaju SA pregled prije implementacije.
+
+| Područje | Pitanje za SA |
+| --- | --- |
+| Izrada, uređivanje i dupliciranje | Koji su zahtjevi, odgovori i validacije za spremanje nacrta, izmjenu i kopiju s novim identitetom? Koja se polja prenose? |
+| Draft → Active | Koji su uvjeti za aktivaciju i što se mora spremiti u jednoj transakciji? |
+| Primatelji | Kada se provjeravaju pojedinac, grupa ili podskup i kako prijaviti promjenu članstva prije zamrzavanja primatelja? |
+| Sadržaj | Koji su obvezni cilj, upute i veze na komponente znanja? Kada se zaključavaju točne verzije materijala i zadataka? |
+| Održani sat | Kako učitelj izričito pretvara prijedlog u dodjelu i kako se pri spremanju provjeravaju izvor, vlasništvo i povijesni sudionici? |
+| Rok i izmjene | Kako unositi opcionalni rok u Europe/Zagreb, razriješiti DST i voditi zaseban audit promjene roka i sadržaja nakon aktivacije? |
+| Idempotentnost i konkurentnost | Kako prepoznati ponovljeni zahtjev, promijenjen sadržaj pod istim ključem i zastarjelu reviziju pri uređivanju ili aktivaciji? |
 
 ## Operativne odluke prije produkcijskog releasea
 

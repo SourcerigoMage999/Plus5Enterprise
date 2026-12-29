@@ -1,5 +1,11 @@
 # DECISION_LOG
 
+### ADR-0039 — Homework overview and operational queues
+- **Status:** Accepted — Phase 12.1, SA-12-01–07.
+- **Razlog:** tekst iz završetka sata nema identitet dodjele, fiksne primatelje ni potvrđene predaje. Operativni redovi zahtijevaju stvarne owner-scoped podatke i nakon promjene članstva.
+- **Odluka:** uvesti minimalnu migraciju za HomeworkAssignment, HomeworkAssignmentRecipient i jedan HomeworkSubmission identitet po dodjeli i učeniku. [Contract](HOMEWORK_OVERVIEW.md) definira lifecycle, predikate, UTC granice i privatnost.
+- **Posljedice:** 12.1 čita samo autorizirane zapise. Bez produkcijskog seeda. Izrada i promjena sadržaja čekaju 12.2, evidentiranje i povijest predaja 12.3. Evidence i slanje zahtijevaju zasebna odobrenja.
+
 ### ADR-0038 — Read-only session history and historical provenance
 - **Datum:** 2026-12-14
 - **Status:** Accepted — SA-11-01–05 odobreni. SA je 2026-12-14 zaključao 11.1 i odobrio implementaciju 11.2.

@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react'
 import { getHistoryOptions, type HistoryOptionKind } from './lessonHistoryApi.ts'
 import { useHistoryRead } from './useHistoryRead.ts'
 
-export function HistoryOptionPicker({ kind, label, value, change }: {
+export function HistoryOptionPicker({ kind, label, value, change, loadOptions = getHistoryOptions }: {
+  readonly loadOptions?: typeof getHistoryOptions
   readonly kind: HistoryOptionKind
   readonly label: string
   readonly value: string
@@ -10,9 +11,9 @@ export function HistoryOptionPicker({ kind, label, value, change }: {
 }) {
   const [input, setInput] = useState('')
   const [search, setSearch] = useState('')
-  const options = useHistoryRead(useCallback((signal) => getHistoryOptions(kind, search, '', signal), [kind, search]))
-  const selected = useHistoryRead(useCallback((signal) => value ? getHistoryOptions(kind, '', value, signal)
-    : Promise.resolve([]), [kind, value]))
+  const options = useHistoryRead(useCallback((signal) => loadOptions(kind, search, '', signal), [loadOptions, kind, search]))
+  const selected = useHistoryRead(useCallback((signal) => value ? loadOptions(kind, '', value, signal)
+    : Promise.resolve([]), [loadOptions, kind, value]))
 
   return <div className="history-picker">
     <div><label>{`Pretraži · ${label}`}<input type="search" value={input} maxLength={120}

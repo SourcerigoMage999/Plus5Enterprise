@@ -88,6 +88,7 @@ export function StudentDossierPage() {
         </Card>
         <Card title="Zadnji održani sat">
           {dossier.lastHeldSession ? <Session session={dossier.lastHeldSession} /> : <BoundaryEmpty icon="◷" title="Nema održanih sati">Ovdje će biti prikazan posljednji završeni termin.</BoundaryEmpty>}
+          <Link to={`/homework?${new URLSearchParams({ studentId })}`}>Domaće zadaće učenika</Link>
           <Link to={`/history?${new URLSearchParams({ studentId })}`}>Povijest sati učenika</Link>
         </Card>
       </div>
