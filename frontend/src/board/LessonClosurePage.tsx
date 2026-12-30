@@ -273,6 +273,8 @@ function RecordWorkspace({ id }: { id: string }) {
           {item.exclusionReason && <> · {item.exclusionReason}</>}</li>)}</ul>
         <ClosurePager page={record.page} next={record.hasNext} locked={locked} change={source.changePage} />
       </section>
+      {record.status === 'Completed' && <Link className="ds-action ds-action--secondary"
+        to={`/homework/new?source=${id}`}>Izradi domaću zadaću iz sata</Link>}
       {record.status === 'Completed' && <form className="live-summary-panel" onSubmit={event => void submit(event)}>
         <h2>Poništavanje završenog sata</h2>
         <p>Poništavanje invalidira pripadajući aktivni Evidence i čuva povijest sata.</p>

@@ -37,6 +37,7 @@ import { TeacherBoardPage } from '../board/TeacherBoardPage.tsx'
 import { StudentDiagnosticPage } from '../board/StudentDiagnosticPage.tsx'
 import { LiveLessonSummaryPage } from '../board/LiveLessonSummaryPage.tsx'
 import { LessonClosurePage, LessonClosureRecordPage } from '../board/LessonClosurePage.tsx'
+import { HomeworkEditorPage } from '../homework/HomeworkEditorPage.tsx'
 import { HomeworkPage } from '../homework/HomeworkPage.tsx'
 import { LessonHistoryPage } from '../history/LessonHistoryPage.tsx'
 import { LessonHistoryDetailPage } from '../history/LessonHistoryDetailPage.tsx'
@@ -85,6 +86,8 @@ export function AppRoutes() {
           <Route path="lesson-plans/:lessonPlanId/confirmation" element={<LessonPlanConfirmationPage />} />
           <Route path="board" element={<BoardLandingPage />} />
           <Route path="homework" element={<HomeworkPage />} />
+          <Route path="homework/new" element={<HomeworkEditorPage />} />
+          <Route path="homework/:assignmentId/edit" element={<HomeworkEditorPage />} />
           <Route path="history" element={<LessonHistoryPage />} />
           <Route path="history/:lessonSessionId" element={<LessonHistoryDetailPage />} />
           <Route path="board/sessions/:lessonSessionId" element={<TeacherBoardPage />} />

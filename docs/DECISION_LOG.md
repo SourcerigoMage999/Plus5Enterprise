@@ -1,5 +1,14 @@
 # DECISION_LOG
 
+### ADR-0040 — Homework Assignment Creation and Editing
+
+- **Status:** Accepted — Phase 12.2, G1–G7. SA je 2026-12-29 prihvatio dokumentaciju i odobrio implementaciju.
+- **Razlog:** učitelj mora moći zadati i običnu offline vježbu, odabrati podskup grupe i mijenjati rok uz očuvanje izvornog sadržaja i povijesti rada.
+- **Odluka:** [Kanonski ugovor 8.2](HOMEWORK_ASSIGNMENT_EDITING.md) aditivno proširuje zaključani agregat iz [ADR-0039](#adr-0039--homework-overview-and-operational-queues). G1 definira privatne nacrte i kopiju s novim ID-om. G2–G3 vežu aktivaciju uz potvrđeni pregled, fiksne primatelje i jedan logički identitet predaje po učeniku unutar jedne transakcije, uključujući izravnu dodjelu.
+- **Sadržaj i izvor:** G4 dopušta offline upute, vlastite verzionirane materijale ili autorizirane kopije i postojeće procjenjive zadatke sa zaključanim vezama. Pravo uporabe u Lesson tijeku ne daje Homework pravo. G5 čuva povijesni skup održanog sata i traži izričito kopiranje prijedloga.
+- **Izmjene i zaštita:** G6 zaključava sadržaj i primatelje aktivacijom. Samo rok aktivne dodjele ostaje promjenjiv uz razlog i povijest. G7 zahtijeva provjeru vlasništva i pri ponavljanju, OperationId, ExpectedRevision, SQL jedinstvenost i najmanje 90 dana čuvanja potvrda operacija.
+- **Posljedice:** očuvati sve retke 12.1 i praznu bazu. Bez promjene MIG-12.1-01, paralelnog agregata ili poslovnih učinaka predaje, bodovanja, Evidencea i slanja. [G1–G7](OPEN_QUESTIONS.md#phase-122--homework-assignment-creation--editing) su riješene odluke. Faza 12.3 ostaje zasebna.
+
 ### ADR-0039 — Homework overview and operational queues
 - **Status:** Accepted — Phase 12.1, SA-12-01–07.
 - **Razlog:** tekst iz završetka sata nema identitet dodjele, fiksne primatelje ni potvrđene predaje. Operativni redovi zahtijevaju stvarne owner-scoped podatke i nakon promjene članstva.

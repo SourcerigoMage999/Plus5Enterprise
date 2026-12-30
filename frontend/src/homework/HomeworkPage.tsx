@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { BookOpen, CalendarDays, ClipboardCheck, FileText, PenLine, Search, SlidersHorizontal, Star } from 'lucide-react'
 import { HistoryOptionPicker } from '../history/HistoryOptionPicker.tsx'
 import { useHistoryRead } from '../history/useHistoryRead.ts'
 import { loadHomework, loadOptions, type HomeworkRow, type Overview } from './homeworkApi.ts'
 import '../history/LessonHistoryPage.css'
 import './HomeworkPage.css'
+import './HomeworkEditor.css'
 
 const tabs = { All: 'Sve', Active: 'Aktivne', Waiting: 'Za pregled', Reviewed: 'Pregledane', Overdue: 'Kasne', Draft: 'Nacrti' }
 const states = { Active: 'Aktivna', Closed: 'Zatvorena', Cancelled: 'Otkazana', Draft: 'Nacrt' }
@@ -22,8 +23,13 @@ function Assignment({ row, index }: { readonly row: HomeworkRow; readonly index:
   return <li className="hw-row">
     <div className="hw-title">
       <span className="hw-icon"><Icon size={20} aria-hidden /></span>
-      <div><h2>{row.title}</h2><small>{row.voided ? 'Izvorni sat poništen' : row.linked ? 'Povezano sa satom' : 'Ručno'}</small>
-        <p>{row.context}</p></div>
+      <div><h2><Link to={`/homework/${row.id}/edit`}>{row.title}</Link></h2><small>{row.voided ? 'Izvorni sat poništen' : row.linked ? 'Povezano sa satom' : 'Ručno'}</small>
+        <p>{row.context}</p>
+        <div className="hw-links">
+          {row.status === 'Draft' && <Link to={`/homework/${row.id}/edit`}>Uredi nacrt</Link>}
+          {row.status === 'Active' && <Link to={`/homework/${row.id}/edit`}>Uredi rok</Link>}
+          <Link to={`/homework/${row.id}/edit?copy=1`}>Dupliciraj</Link>
+        </div></div>
     </div>
     <div><small>Dodijeljeno</small>{row.assigned ? dates.format(new Date(row.assigned)) : '—'}</div>
     <div className={row.overdue ? 'hw-danger' : ''}><small>Rok predaje</small>
@@ -87,6 +93,7 @@ export function HomeworkPage() {
           <button aria-label="Pretraži"><Search size={18} /></button>
         </form>
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><SlidersHorizontal size={17} /> Filteri</button>
+        <Link className="ds-action ds-action--primary" to={student ? '/homework/new?studentId=' + encodeURIComponent(student) : '/homework/new'}>+ Nova domaća zadaća</Link>
       </div>
     </header>
     {open && <div className="history-filters">

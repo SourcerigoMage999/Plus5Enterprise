@@ -157,7 +157,7 @@ Ovo nisu pitanja koja AI smije sam riješiti pretpostavkom. Svako pitanje koje u
   rollback, invalidaciju, testni replay i konkurentnost. SA je prihvatio
   [dokaze](summaries/PHASE_10.5_EVIDENCE_TRANSACTION_GATE_SUMMARY.md) i odobrio punu implementaciju.
 - Povijest sati: [Phase 11 dokumentacijski gate](#phase-11--povijest-sati-sa-documentation-gate).
-- Domaće zadaće: [Phase 12.1 dokumentacijski gate](#phase-121--pregled-domacih-zadaca).
+- Domaće zadaće: [Phase 12.2 — SA pregled G1–G7](#phase-122--homework-assignment-creation--editing).
 - Poruke: participants, permissions, private broadcast replies, attachments, retention i delivery
 - Izvještaji: metric definitions, insufficient-data behavior, privacy, export i Report Snapshot
 - Financije: internal ledger naspram invoice/payment/tax/fiscalization boundary
@@ -197,24 +197,24 @@ bilježe odobreni v1. Nakon FINAL LOCK-a 11.1, SA je 2026-12-14 odobrio implemen
 
 ### Odgođeni write contracti
 
-- 12.2 — [dokumentacijski gate otvoren](#phase-122--homework-assignment-creation--editing).
-- 12.3 zahtijeva zaseban gate za evidentiranje primitka, verzije, doradu, potvrdu pregleda, lifecycle i zaštitu feedbacka. Digitalni pristup, Evidence i obavijesti zahtijevaju posebna odobrenja.
+- 12.2 — [G1–G7 riješeni](#phase-122--homework-assignment-creation--editing). **FINAL LOCKED — SA odobreno 2026-12-30.**
+- 12.3 — [Dokumentacijski gate otvoren](#phase-123--homework-submission-review--grading) 2026-12-30. Digitalni pristup, Evidence i obavijesti zahtijevaju posebna odobrenja.
 
 ## Phase 12.2 — Homework Assignment Creation & Editing
 
-**DOCUMENTATION GATE OPEN — 2026-12-29.** SA je odobrio dokumentacijsku pripremu.
-Polazišta su [8.2](source_specs/8.2_Nova_domaca_zadaca.md) i zaključane [SA-12-01–07](HOMEWORK_OVERVIEW.md).
-Sljedeće odluke čekaju SA pregled prije implementacije.
+**RESOLVED — G1–G7 / SA APPROVED.** [Ugovor 8.2](HOMEWORK_ASSIGNMENT_EDITING.md) i
+[ADR-0040](DECISION_LOG.md#adr-0040--homework-assignment-creation-and-editing) bilježe odluke.
+SA je 2026-12-29 potvrdio konzistentnost i odobrio implementaciju 12.2. Završnim pregledom 2026-12-30 prihvatio je G1–G7 i ADR-0040. **FINAL LOCKED.**
 
-| Područje | Pitanje za SA |
-| --- | --- |
-| Izrada, uređivanje i dupliciranje | Koji su zahtjevi, odgovori i validacije za spremanje nacrta, izmjenu i kopiju s novim identitetom? Koja se polja prenose? |
-| Draft → Active | Koji su uvjeti za aktivaciju i što se mora spremiti u jednoj transakciji? |
-| Primatelji | Kada se provjeravaju pojedinac, grupa ili podskup i kako prijaviti promjenu članstva prije zamrzavanja primatelja? |
-| Sadržaj | Koji su obvezni cilj, upute i veze na komponente znanja? Kada se zaključavaju točne verzije materijala i zadataka? |
-| Održani sat | Kako učitelj izričito pretvara prijedlog u dodjelu i kako se pri spremanju provjeravaju izvor, vlasništvo i povijesni sudionici? |
-| Rok i izmjene | Kako unositi opcionalni rok u Europe/Zagreb, razriješiti DST i voditi zaseban audit promjene roka i sadržaja nakon aktivacije? |
-| Idempotentnost i konkurentnost | Kako prepoznati ponovljeni zahtjev, promijenjen sadržaj pod istim ključem i zastarjelu reviziju pri uređivanju ili aktivaciji? |
+| ID | Status | SA odluka |
+| --- | --- | --- |
+| G1 | RESOLVED | Nacrt može imati samo naslov. Isti ID i nova revizija za uređivanje. Kopija iz svakog autoriziranog stanja ili promjena spremljene grupe/izvora traži novi ID. |
+| G2 | RESOLVED | Pregled s revizijom i serverskom potvrdom. Jedna transakcija za aktivaciju i N identiteta predaje, uključujući izravnu dodjelu bez zasebnog spremanja. |
+| G3 | RESOLVED | Pojedinac ili eksplicitni odabir unutar jedne grupe. Promjena članstva prije potvrde zahtijeva ponovni pregled. Primatelji ostaju fiksni nakon aktivacije. |
+| G4 | RESOLVED | Offline upute bez obveznog KC-a, vlastiti materijali ili autorizirane vlastite kopije, točne verzije i zaključani KC zadataka. Bez izravne uporabe dijeljenog sadržaja i novog editora. |
+| G5 | RESOLVED | Održani sat može biti izvor i bez prijedloga. Samo izričito preuzimanje teksta. Poništenje blokira aktivaciju vezanog nacrta i čuva već aktiviranu dodjelu. |
+| G6 | RESOLVED | Zagreb i UTC, opcionalni rok. Aktivacija zaključava sadržaj i primatelje. Izmjena aktivnog roka zahtijeva razlog i audit uz očuvanu povijesnu pravodobnost. |
+| G7 | RESOLVED | Teacher, CSRF, vlasništvo, OperationId i ExpectedRevision. Sigurno ponavljanje uz ponovnu autorizaciju, konflikt 409 i čuvanje potvrda barem 90 dana. |
 
 ## Operativne odluke prije produkcijskog releasea
 
@@ -258,3 +258,17 @@ Sljedeće odluke čekaju SA pregled prije implementacije.
 ## Pravilo
 
 Kada se pitanje riješi, odluka se prebacuje u odgovarajući source-of-truth dokument i po potrebi u `DECISION_LOG.md`; ovo pitanje se označava riješenim.
+
+## Phase 12.3 — Homework Submission, Review & Grading
+
+**DOCUMENTATION GATE OPEN — SA 2026-12-30.** Implementacija čeka odobrenje zasebnog ugovora. [12.2](HOMEWORK_ASSIGNMENT_EDITING.md) daje identitet predaje po primatelju. Sam identitet ne potvrđuje primitak rada.
+
+| Područje | Otvoreno za SA odluku |
+| --- | --- |
+| Primitak | Kako učitelj evidentira rad bez učeničkog računa, vrijeme primitka i tada važeći rok? |
+| Verzije | Kako povezati ponovnu predaju s prethodnom verzijom i zahtjevom za doradu? |
+| Statusi | Koji su dopušteni prijelazi pojedine predaje i kako na njih djeluju zatvaranje i otkazivanje zadaće? |
+| Porijeklo | Kako razlikovati digitalni Attempt od rada u bilježnici ili izvan aplikacije? |
+| Pregled | Kako učitelj potvrđuje pregled i ocjenu te kada Deferred feedback postaje vidljiv? |
+| Ispravci | Kako poništiti pogrešan zapis i sačuvati izvornu vrijednost, razlog, autora i slijed ispravaka? |
+| Evidence i Mastery | Koja se opažanja mogu koristiti i kako spriječiti dvostruki učinak nakon ispravka? |

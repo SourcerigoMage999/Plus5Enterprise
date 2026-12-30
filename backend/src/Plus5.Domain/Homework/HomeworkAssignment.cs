@@ -35,6 +35,53 @@ public sealed class HomeworkAssignment
     public int Revision { get; private set; } = 1;
     public ICollection<HomeworkAssignmentRecipient> Recipients { get; private set; } = [];
 
+    public string? Goal { get; private set; }
+    public string? Instructions { get; private set; }
+    public DateTimeOffset? PlannedDueAtUtc { get; private set; }
+    public ICollection<HomeworkContentItem> Items { get; private set; } = [];
+
+    public void EditDraft(string title, string? goal, string? instructions, DateTimeOffset? plannedDue,
+        IEnumerable<Guid> students, IReadOnlyList<(Guid Version, Guid? Task)> items, DateTimeOffset now)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        if (Status != HomeworkStatus.Draft || title.Length > 200 || goal?.Length > 1000 ||
+            instructions?.Length > 10000 || items.Count > 20 || now < ChangedAtUtc || now.Offset != TimeSpan.Zero
+            || plannedDue?.Offset is { Ticks: not 0 })
+            throw new InvalidOperationException("Invalid homework draft.");
+
+        var selected = students.ToHashSet();
+        if (selected.Contains(Guid.Empty) || (GroupId == null && selected.Count > 1))
+            throw new InvalidOperationException("Invalid selection.");
+        foreach (var old in Recipients.ToArray())
+        {
+            if (!selected.Remove(old.StudentId)) Recipients.Remove(old);
+        }
+        foreach (var id in selected) SelectStudent(id);
+        Items.Clear();
+        foreach (var (version, task) in items)
+            Items.Add(new HomeworkContentItem(this, Items.Count, version, task));
+        Title = title.Trim();
+        Goal = goal;
+        Instructions = instructions;
+        PlannedDueAtUtc = plannedDue;
+        ChangedAtUtc = now;
+        Revision++;
+    }
+
+    public HomeworkDeadlineChange ChangeDue(DateTimeOffset? due, string reason, DateTimeOffset now)
+    {
+        if (Status != HomeworkStatus.Active || string.IsNullOrWhiteSpace(reason) || reason.Length > 1000
+            || due?.Offset is { Ticks: not 0 } || due <= AssignedAtUtc || due == DueAtUtc ||
+            now.Offset != TimeSpan.Zero || now < ChangedAtUtc)
+            throw new InvalidOperationException("Invalid deadline change.");
+
+        var before = DueAtUtc;
+        DueAtUtc = due;
+        ChangedAtUtc = now;
+        Revision++;
+        return new HomeworkDeadlineChange(this, before, reason.Trim());
+    }
+
     public void SelectStudent(Guid studentId)
     {
         if (Status != HomeworkStatus.Draft || studentId == Guid.Empty ||
@@ -48,6 +95,7 @@ public sealed class HomeworkAssignment
         if (Status != HomeworkStatus.Draft || Recipients.Count == 0 || assigned < CreatedAtUtc ||
             assigned.Offset != TimeSpan.Zero || due <= assigned || (due.HasValue && due.Value.Offset != TimeSpan.Zero))
             throw new InvalidOperationException("Invalid activation.");
+        PlannedDueAtUtc = null;
         AssignedAtUtc = ChangedAtUtc = assigned;
         DueAtUtc = due;
         Status = HomeworkStatus.Active;

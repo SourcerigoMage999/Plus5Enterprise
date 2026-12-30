@@ -15,6 +15,8 @@ internal sealed class HomeworkConfiguration : IEntityTypeConfiguration<HomeworkA
         builder.ToTable("HomeworkAssignments", table =>
         {
             table.HasTrigger("TR_HomeworkAssignments_Context");
+            table.HasTrigger("TR_HomeworkAssignments_Content");
+            table.HasCheckConstraint("CK_Homework_PlannedDue", "[Status] = 1 OR [PlannedDueAtUtc] IS NULL");
             table.HasCheckConstraint("CK_Homework_State", """
                 [Revision] > 0 AND LEN(TRIM([Title])) > 0 AND [ChangedAtUtc] >= [CreatedAtUtc] AND
                 (([Status] IN (1,4) AND [AssignedAtUtc] IS NULL AND [DueAtUtc] IS NULL) OR
@@ -26,6 +28,7 @@ internal sealed class HomeworkConfiguration : IEntityTypeConfiguration<HomeworkA
         builder.HasAlternateKey(a => new { a.TeacherAccountId, a.Id });
         builder.Property(a => a.Title).HasMaxLength(200);
         builder.Property(a => a.Revision).IsConcurrencyToken();
+        builder.Property(a => a.Goal).HasMaxLength(1000);
         builder.HasIndex(a => new { a.TeacherAccountId, a.AssignedAtUtc, a.Id });
         builder.HasIndex(a => new { a.TeacherAccountId, a.Status, a.DueAtUtc, a.Id });
         builder.HasOne<UserAccount>().WithMany().HasForeignKey(a => a.TeacherAccountId).OnDelete(DeleteBehavior.Restrict);

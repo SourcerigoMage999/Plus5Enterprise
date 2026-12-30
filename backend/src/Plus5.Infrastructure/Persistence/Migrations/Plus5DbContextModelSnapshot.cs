@@ -318,8 +318,18 @@ namespace Plus5.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("DueAtUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("Goal")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<Guid?>("GroupId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Instructions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("PlannedDueAtUtc")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<int>("Revision")
                         .IsConcurrencyToken()
@@ -351,7 +361,11 @@ namespace Plus5.Infrastructure.Persistence.Migrations
 
                     b.ToTable("HomeworkAssignments", null, t =>
                         {
+                            t.HasTrigger("TR_HomeworkAssignments_Content");
+
                             t.HasTrigger("TR_HomeworkAssignments_Context");
+
+                            t.HasCheckConstraint("CK_Homework_PlannedDue", "[Status] = 1 OR [PlannedDueAtUtc] IS NULL");
 
                             t.HasCheckConstraint("CK_Homework_State", "[Revision] > 0 AND LEN(TRIM([Title])) > 0 AND [ChangedAtUtc] >= [CreatedAtUtc] AND\n(([Status] IN (1,4) AND [AssignedAtUtc] IS NULL AND [DueAtUtc] IS NULL) OR\n ([Status] IN (2,3,4) AND [AssignedAtUtc] IS NOT NULL AND [AssignedAtUtc] >= [CreatedAtUtc]\n AND [ChangedAtUtc] >= [AssignedAtUtc] AND ([DueAtUtc] IS NULL OR [DueAtUtc] > [AssignedAtUtc])))");
                         });
@@ -377,6 +391,121 @@ namespace Plus5.Infrastructure.Persistence.Migrations
                     b.ToTable("HomeworkAssignmentRecipients", null, t =>
                         {
                             t.HasTrigger("TR_HomeworkRecipients_Freeze");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("Plus5.Domain.Homework.HomeworkContentItem", b =>
+                {
+                    b.Property<Guid>("TeacherAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("AssessableTaskVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MaterialVersionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("TeacherAccountId", "AssignmentId", "Position");
+
+                    b.HasIndex("MaterialVersionId", "AssessableTaskVersionId");
+
+                    b.ToTable("HomeworkContentItems", null, t =>
+                        {
+                            t.HasTrigger("TR_HomeworkContentItems_Freeze");
+
+                            t.HasCheckConstraint("CK_HomeworkContentItems_Position", "[Position] BETWEEN 0 AND 19");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("Plus5.Domain.Homework.HomeworkDeadlineChange", b =>
+                {
+                    b.Property<Guid>("TeacherAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ChangedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("NewDueAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("PreviousDueAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("TeacherAccountId", "AssignmentId", "Revision");
+
+                    b.ToTable("HomeworkDeadlineChanges", null, t =>
+                        {
+                            t.HasTrigger("TR_HomeworkDeadlineChanges_Immutable");
+
+                            t.HasCheckConstraint("CK_HomeworkDeadlineChanges_Reason", "LEN(TRIM([Reason])) > 0 AND [Revision] > 1");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("Plus5.Domain.Homework.HomeworkOperation", b =>
+                {
+                    b.Property<Guid>("TeacherAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Command")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<Guid?>("OriginalId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
+                    b.HasKey("TeacherAccountId", "OperationId");
+
+                    b.HasIndex("RecordedAtUtc");
+
+                    b.HasIndex("TeacherAccountId", "AssignmentId");
+
+                    b.HasIndex("TeacherAccountId", "OriginalId");
+
+                    b.ToTable("HomeworkOperations", null, t =>
+                        {
+                            t.HasTrigger("TR_HomeworkOperations_Protect");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -4286,6 +4415,54 @@ namespace Plus5.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Plus5.Domain.Homework.HomeworkContentItem", b =>
+                {
+                    b.HasOne("Plus5.Domain.Materials.MaterialVersion", null)
+                        .WithMany()
+                        .HasForeignKey("MaterialVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.Materials.AssessableTaskVersion", null)
+                        .WithMany()
+                        .HasForeignKey("MaterialVersionId", "AssessableTaskVersionId")
+                        .HasPrincipalKey("MaterialVersionId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Plus5.Domain.Homework.HomeworkAssignment", null)
+                        .WithMany("Items")
+                        .HasForeignKey("TeacherAccountId", "AssignmentId")
+                        .HasPrincipalKey("TeacherAccountId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Plus5.Domain.Homework.HomeworkDeadlineChange", b =>
+                {
+                    b.HasOne("Plus5.Domain.Homework.HomeworkAssignment", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherAccountId", "AssignmentId")
+                        .HasPrincipalKey("TeacherAccountId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Plus5.Domain.Homework.HomeworkOperation", b =>
+                {
+                    b.HasOne("Plus5.Domain.Homework.HomeworkAssignment", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherAccountId", "AssignmentId")
+                        .HasPrincipalKey("TeacherAccountId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Plus5.Domain.Homework.HomeworkAssignment", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherAccountId", "OriginalId")
+                        .HasPrincipalKey("TeacherAccountId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("Plus5.Domain.Homework.HomeworkSubmission", b =>
                 {
                     b.HasOne("Plus5.Domain.Homework.HomeworkAssignmentRecipient", null)
@@ -5182,6 +5359,8 @@ namespace Plus5.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Plus5.Domain.Homework.HomeworkAssignment", b =>
                 {
+                    b.Navigation("Items");
+
                     b.Navigation("Recipients");
                 });
 

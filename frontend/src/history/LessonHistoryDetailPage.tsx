@@ -67,6 +67,8 @@ function HistoryDetailWorkspace({ sessionId }: { sessionId: string }) {
         <aside className="history-detail-main">
           <HistoryEvidencePanel detail={detail} change={change} />
           <HistoryNotes detail={detail} />
+          {!detail.voidedAtUtc && <Link className="ds-action ds-action--secondary"
+            to={`/homework/new?source=${sessionId}`}>Izradi domaću zadaću iz sata</Link>}
           {detail.dossierStudentId && <section className="history-panel">
             <h2>Povezani linkovi</h2><ul><li><Link to={`/students/${detail.dossierStudentId}`}>Digitalni dosje učenika</Link></li>
               <li><Link to={`/students/${detail.dossierStudentId}/knowledge`}>Trenutačno stanje znanja</Link></li></ul>
